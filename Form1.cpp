@@ -2,18 +2,83 @@
 
 namespace WebView2CppCliBrowser {
 
+    // InputDialog å¯¦ç¾
+    InputDialog::InputDialog(String^ prompt, String^ title, String^ defaultValue)
+    {
+        InitializeComponents(prompt, title, defaultValue);
+    }
+
+    void InputDialog::InitializeComponents(String^ prompt, String^ title, String^ defaultValue)
+    {
+        this->Text = title;
+        this->Size = System::Drawing::Size(400, 150);
+        this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedDialog;
+        this->MaximizeBox = false;
+        this->StartPosition = FormStartPosition::CenterParent;
+
+        // å»ºç«‹æŽ§åˆ¶é …
+        promptLabel = gcnew Label();
+        promptLabel->Text = prompt;
+        promptLabel->Location = Point(12, 15);
+        promptLabel->Size = System::Drawing::Size(360, 20);
+
+        textBox = gcnew TextBox();
+        textBox->Text = defaultValue;
+        textBox->Location = Point(12, 40);
+        textBox->Size = System::Drawing::Size(360, 23);
+
+        okButton = gcnew Button();
+        okButton->Text = "ç¢ºå®š";
+        okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
+        okButton->Location = Point(217, 75);
+        okButton->Size = System::Drawing::Size(75, 23);
+
+        cancelButton = gcnew Button();
+        cancelButton->Text = "å–æ¶ˆ";
+        cancelButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+        cancelButton->Location = Point(297, 75);
+        cancelButton->Size = System::Drawing::Size(75, 23);
+
+        // åŠ å…¥æŽ§åˆ¶é …åˆ°è¡¨å–®
+        this->Controls->Add(promptLabel);
+        this->Controls->Add(textBox);
+        this->Controls->Add(okButton);
+        this->Controls->Add(cancelButton);
+
+        // è¨­å®šé è¨­æŒ‰éˆ•
+        this->AcceptButton = okButton;
+        this->CancelButton = cancelButton;
+
+        // äº‹ä»¶è™•ç†
+        okButton->Click += gcnew EventHandler(this, &InputDialog::okButton_Click);
+        cancelButton->Click += gcnew EventHandler(this, &InputDialog::cancelButton_Click);
+    }
+
+    void InputDialog::okButton_Click(Object^ sender, EventArgs^ e)
+    {
+        this->DialogResult = System::Windows::Forms::DialogResult::OK;
+        this->Close();
+    }
+
+    void InputDialog::cancelButton_Click(Object^ sender, EventArgs^ e)
+    {
+        this->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+        this->Close();
+    }
+
+    // Form1 å¯¦ç¾
     Form1::Form1(void)
     {
         InitializeComponent();
         InitializeAsync();
 
-        // WebView ¨Æ¥ó
+        // WebView äº‹ä»¶
         this->webView->CoreWebView2InitializationCompleted += gcnew EventHandler<CoreWebView2InitializationCompletedEventArgs^>(this, &Form1::WebView_CoreWebView2InitializationCompleted);
         this->webView->NavigationStarting += gcnew EventHandler<CoreWebView2NavigationStartingEventArgs^>(this, &Form1::WebView_NavigationStarting);
         this->webView->NavigationCompleted += gcnew EventHandler<CoreWebView2NavigationCompletedEventArgs^>(this, &Form1::WebView_NavigationCompleted);
         this->webView->SourceChanged += gcnew EventHandler<CoreWebView2SourceChangedEventArgs^>(this, &Form1::WebView_SourceChanged);
 
-        // ¾É¯è«ö¶s¨Æ¥ó
+        // å°ŽèˆªæŒ‰éˆ•äº‹ä»¶
         this->btnBack->Click += gcnew EventHandler(this, &Form1::btnBack_Click);
         this->btnForward->Click += gcnew EventHandler(this, &Form1::btnForward_Click);
         this->btnReload->Click += gcnew EventHandler(this, &Form1::btnReload_Click);
@@ -21,15 +86,19 @@ namespace WebView2CppCliBrowser {
         this->btnGo->Click += gcnew EventHandler(this, &Form1::btnGo_Click);
         this->txtAddress->KeyDown += gcnew KeyEventHandler(this, &Form1::txtAddress_KeyDown);
 
-        // File ¿ï³æ¨Æ¥ó
+        // File é¸å–®äº‹ä»¶
         this->exitToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::exitToolStripMenuItem_Click);
         this->newWindowToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::newWindowToolStripMenuItem_Click);
+        this->printToPDFPortraitToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::printToPDFPortraitToolStripMenuItem_Click);
+        this->printToPDFLandscapeToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::printToPDFLandscapeToolStripMenuItem_Click);
+        this->getDocumentTitleToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::getDocumentTitleToolStripMenuItem_Click);
+        this->getUserDataFolderToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::getUserDataFolderToolStripMenuItem_Click);
 
-        // Control ¿ï³æ¨Æ¥ó
+        // Control é¸å–®äº‹ä»¶
         this->acceleratorKeysToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::acceleratorKeysToolStripMenuItem_Click);
         this->allowExternalDropToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::allowExternalDropToolStripMenuItem_Click);
 
-        // View ¿ï³æ¨Æ¥ó
+        // View é¸å–®äº‹ä»¶
         this->zoomInToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::zoomInToolStripMenuItem_Click);
         this->zoomOutToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::zoomOutToolStripMenuItem_Click);
         this->zoomResetToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::zoomResetToolStripMenuItem_Click);
@@ -45,12 +114,12 @@ namespace WebView2CppCliBrowser {
         this->devToolsToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::devToolsToolStripMenuItem_Click);
         this->viewSourceToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::viewSourceToolStripMenuItem_Click);
 
-        // Script ¿ï³æ¨Æ¥ó
+        // Script é¸å–®äº‹ä»¶
         this->injectScriptToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::injectScriptToolStripMenuItem_Click);
         this->executeJavaScriptToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::executeJavaScriptToolStripMenuItem_Click);
         this->addHostObjectToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::addHostObjectToolStripMenuItem_Click);
 
-        // Settings ¿ï³æ¨Æ¥ó
+        // Settings é¸å–®äº‹ä»¶
         this->userAgentToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::userAgentToolStripMenuItem_Click);
         this->cookieManagerToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::cookieManagerToolStripMenuItem_Click);
         this->clearCacheToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearCacheToolStripMenuItem_Click);
@@ -79,17 +148,33 @@ namespace WebView2CppCliBrowser {
         this->statusLabel = (gcnew System::Windows::Forms::ToolStripStatusLabel());
         this->progressBar = (gcnew System::Windows::Forms::ToolStripProgressBar());
 
-        // ¿ï³æµ²ºc
+        // é¸å–®çµæ§‹
         this->menuStrip1 = (gcnew System::Windows::Forms::MenuStrip());
+
+        // ä¸»é¸å–®é …ç›®
         this->fileToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->processToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->windowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->settingsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->viewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->scriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->scenarioToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->audioToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->helpToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+
+        // File é¸å–®é …ç›®
         this->newWindowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->printToPDFToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->printToPDFPortraitToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->printToPDFLandscapeToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->getDocumentTitleToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->getUserDataFolderToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->exitToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
         this->controlToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->acceleratorKeysToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->allowExternalDropToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
-        this->viewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomInToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomOutToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -107,19 +192,17 @@ namespace WebView2CppCliBrowser {
         this->devToolsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewSourceToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
-        this->scriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->injectScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->executeJavaScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->addHostObjectToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
-        this->settingsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->userAgentToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->cookieManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->clearCacheToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
         this->SuspendLayout();
 
-        // WebView ³]©w
+        // WebView è¨­å®š
         this->webView->AllowExternalDrop = true;
         this->webView->CreationProperties = nullptr;
         this->webView->DefaultBackgroundColor = System::Drawing::Color::White;
@@ -130,7 +213,7 @@ namespace WebView2CppCliBrowser {
         this->webView->TabIndex = 0;
         this->webView->ZoomFactor = 1;
 
-        // ¤u¨ã¦C³]©w
+        // å·¥å…·åˆ—è¨­å®š
         this->toolStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(6) {
             this->btnBack, this->btnForward, this->btnReload, this->btnStop, this->txtAddress, this->btnGo
         });
@@ -139,26 +222,26 @@ namespace WebView2CppCliBrowser {
         this->toolStrip1->Size = System::Drawing::Size(1000, 25);
         this->toolStrip1->TabIndex = 1;
 
-        // ¾É¯è«ö¶s³]©w
+        // å°ŽèˆªæŒ‰éˆ•è¨­å®š
         this->btnBack->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnBack->Name = L"btnBack";
         this->btnBack->Size = System::Drawing::Size(35, 22);
-        this->btnBack->Text = L"¡ö";
+        this->btnBack->Text = L"Back";
 
         this->btnForward->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnForward->Name = L"btnForward";
         this->btnForward->Size = System::Drawing::Size(35, 22);
-        this->btnForward->Text = L"¡÷";
+        this->btnForward->Text = L"Forward";
 
         this->btnReload->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnReload->Name = L"btnReload";
         this->btnReload->Size = System::Drawing::Size(50, 22);
-        this->btnReload->Text = L"­«·s¾ã²z";
+        this->btnReload->Text = L"Reload";
 
         this->btnStop->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnStop->Name = L"btnStop";
         this->btnStop->Size = System::Drawing::Size(35, 22);
-        this->btnStop->Text = L"°±¤î";
+        this->btnStop->Text = L"Cancel";
 
         this->txtAddress->Name = L"txtAddress";
         this->txtAddress->Size = System::Drawing::Size(500, 25);
@@ -166,9 +249,9 @@ namespace WebView2CppCliBrowser {
         this->btnGo->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnGo->Name = L"btnGo";
         this->btnGo->Size = System::Drawing::Size(35, 22);
-        this->btnGo->Text = L"«e©¹";
+        this->btnGo->Text = L"Go";
 
-        // ª¬ºA¦C³]©w
+        // ç‹€æ…‹åˆ—è¨­å®š
         this->statusStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
             this->statusLabel, this->progressBar
         });
@@ -179,67 +262,133 @@ namespace WebView2CppCliBrowser {
 
         this->statusLabel->Name = L"statusLabel";
         this->statusLabel->Size = System::Drawing::Size(43, 18);
-        this->statusLabel->Text = L"´Nºü";
+        this->statusLabel->Text = L"Ready";
 
         this->progressBar->Name = L"progressBar";
         this->progressBar->Size = System::Drawing::Size(200, 17);
 
-        // ¿ï³æ³]©w
-        this->menuStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
-            this->fileToolStripMenuItem, this->controlToolStripMenuItem, this->viewToolStripMenuItem,
-                this->scriptToolStripMenuItem, this->settingsToolStripMenuItem
+        // ä¸»é¸å–®è¨­å®š
+        this->menuStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(9) {
+            this->fileToolStripMenuItem, this->processToolStripMenuItem, this->windowToolStripMenuItem,
+                this->settingsToolStripMenuItem, this->viewToolStripMenuItem, this->scriptToolStripMenuItem,
+                this->scenarioToolStripMenuItem, this->audioToolStripMenuItem, this->helpToolStripMenuItem
         });
         this->menuStrip1->Location = System::Drawing::Point(0, 0);
         this->menuStrip1->Name = L"menuStrip1";
         this->menuStrip1->Size = System::Drawing::Size(1000, 24);
         this->menuStrip1->TabIndex = 2;
 
-        // File ¿ï³æ
-        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
-            this->newWindowToolStripMenuItem, this->exitToolStripMenuItem
+        // File é¸å–®
+        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
+                this->printToPDFToolStripMenuItem,
+                this->getDocumentTitleToolStripMenuItem,
+                this->getUserDataFolderToolStripMenuItem,
+                gcnew System::Windows::Forms::ToolStripSeparator(),
+                this->exitToolStripMenuItem
         });
         this->fileToolStripMenuItem->Name = L"fileToolStripMenuItem";
-        this->fileToolStripMenuItem->Size = System::Drawing::Size(44, 20);
-        this->fileToolStripMenuItem->Text = L"ÀÉ®×";
+        this->fileToolStripMenuItem->Size = System::Drawing::Size(37, 20);
+        this->fileToolStripMenuItem->Text = L"File";
 
         this->newWindowToolStripMenuItem->Name = L"newWindowToolStripMenuItem";
-        this->newWindowToolStripMenuItem->Size = System::Drawing::Size(122, 22);
-        this->newWindowToolStripMenuItem->Text = L"·sµøµ¡";
+        this->newWindowToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->newWindowToolStripMenuItem->Text = L"New Window";
+
+        // Print to PDF ä¸»é¸å–®é …ç›® - å«å­é¸å–®
+        this->printToPDFToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
+            this->printToPDFPortraitToolStripMenuItem, this->printToPDFLandscapeToolStripMenuItem
+        });
+        this->printToPDFToolStripMenuItem->Name = L"printToPDFToolStripMenuItem";
+        this->printToPDFToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->printToPDFToolStripMenuItem->Text = L"Print to PDF";
+
+        // Portrait å­é¸å–®é …ç›®
+        this->printToPDFPortraitToolStripMenuItem->Name = L"printToPDFPortraitToolStripMenuItem";
+        this->printToPDFPortraitToolStripMenuItem->Size = System::Drawing::Size(130, 22);
+        this->printToPDFPortraitToolStripMenuItem->Text = L"Portrait";
+
+        // Landscape å­é¸å–®é …ç›®  
+        this->printToPDFLandscapeToolStripMenuItem->Name = L"printToPDFLandscapeToolStripMenuItem";
+        this->printToPDFLandscapeToolStripMenuItem->Size = System::Drawing::Size(130, 22);
+        this->printToPDFLandscapeToolStripMenuItem->Text = L"Landscape";
+
+        this->getDocumentTitleToolStripMenuItem->Name = L"getDocumentTitleToolStripMenuItem";
+        this->getDocumentTitleToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->getDocumentTitleToolStripMenuItem->Text = L"Get Document Title";
+
+        this->getUserDataFolderToolStripMenuItem->Name = L"getUserDataFolderToolStripMenuItem";
+        this->getUserDataFolderToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->getUserDataFolderToolStripMenuItem->Text = L"Get User Data Folder";
 
         this->exitToolStripMenuItem->Name = L"exitToolStripMenuItem";
-        this->exitToolStripMenuItem->Size = System::Drawing::Size(122, 22);
-        this->exitToolStripMenuItem->Text = L"Â÷¶}";
+        this->exitToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->exitToolStripMenuItem->Text = L"Exit";
 
-        // Control ¿ï³æ
+        // Process é¸å–®
+        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(1) {
+            this->newWindowToolStripMenuItem
+        });        
+        this->processToolStripMenuItem->Name = L"processToolStripMenuItem";
+        this->processToolStripMenuItem->Size = System::Drawing::Size(59, 20);
+        this->processToolStripMenuItem->Text = L"Process";
+
+        // Window é¸å–®
+        this->windowToolStripMenuItem->Name = L"windowToolStripMenuItem";
+        this->windowToolStripMenuItem->Size = System::Drawing::Size(63, 20);
+        this->windowToolStripMenuItem->Text = L"Window";
+
+        // Settings é¸å–®
+        this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
+            this->controlToolStripMenuItem, this->userAgentToolStripMenuItem,
+                this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem,
+                gcnew System::Windows::Forms::ToolStripSeparator()
+        });
+        this->settingsToolStripMenuItem->Name = L"settingsToolStripMenuItem";
+        this->settingsToolStripMenuItem->Size = System::Drawing::Size(61, 20);
+        this->settingsToolStripMenuItem->Text = L"Settings";
+
+        // Control å­é¸å–®
         this->controlToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
             this->acceleratorKeysToolStripMenuItem, this->allowExternalDropToolStripMenuItem
         });
         this->controlToolStripMenuItem->Name = L"controlToolStripMenuItem";
-        this->controlToolStripMenuItem->Size = System::Drawing::Size(44, 20);
-        this->controlToolStripMenuItem->Text = L"±±¨î";
+        this->controlToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->controlToolStripMenuItem->Text = L"Control";
 
         this->acceleratorKeysToolStripMenuItem->CheckOnClick = true;
         this->acceleratorKeysToolStripMenuItem->Checked = true;
         this->acceleratorKeysToolStripMenuItem->Name = L"acceleratorKeysToolStripMenuItem";
-        this->acceleratorKeysToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->acceleratorKeysToolStripMenuItem->Text = L"§Ö³tÁä";
+        this->acceleratorKeysToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->acceleratorKeysToolStripMenuItem->Text = L"Accelerator Keys";
 
         this->allowExternalDropToolStripMenuItem->CheckOnClick = true;
         this->allowExternalDropToolStripMenuItem->Checked = true;
         this->allowExternalDropToolStripMenuItem->Name = L"allowExternalDropToolStripMenuItem";
-        this->allowExternalDropToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->allowExternalDropToolStripMenuItem->Text = L"¤¹³\¥~³¡©ì©ñ";
+        this->allowExternalDropToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->allowExternalDropToolStripMenuItem->Text = L"Allow External Drop";
 
-        // View ¿ï³æ
+        this->userAgentToolStripMenuItem->Name = L"userAgentToolStripMenuItem";
+        this->userAgentToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->userAgentToolStripMenuItem->Text = L"User Agent";
+
+        this->cookieManagerToolStripMenuItem->Name = L"cookieManagerToolStripMenuItem";
+        this->cookieManagerToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->cookieManagerToolStripMenuItem->Text = L"Cookie Manager";
+
+        this->clearCacheToolStripMenuItem->Name = L"clearCacheToolStripMenuItem";
+        this->clearCacheToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->clearCacheToolStripMenuItem->Text = L"Clear Cache";
+
+        // View é¸å–®
         this->viewToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
             this->zoomToolStripMenuItem, this->backgroundColorToolStripMenuItem,
                 this->devToolsToolStripMenuItem, this->viewSourceToolStripMenuItem
         });
         this->viewToolStripMenuItem->Name = L"viewToolStripMenuItem";
         this->viewToolStripMenuItem->Size = System::Drawing::Size(44, 20);
-        this->viewToolStripMenuItem->Text = L"ÀËµø";
+        this->viewToolStripMenuItem->Text = L"View";
 
-        // Zoom ¤l¿ï³æ - §ó¦nªº¼gªk
+        // Zoom å­é¸å–®
         this->zoomToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  > {
             this->zoomInToolStripMenuItem, this->zoomOutToolStripMenuItem, this->zoomResetToolStripMenuItem,
                 gcnew System::Windows::Forms::ToolStripSeparator(),
@@ -247,23 +396,23 @@ namespace WebView2CppCliBrowser {
                 this->zoom100ToolStripMenuItem, this->zoom125ToolStripMenuItem, this->zoom150ToolStripMenuItem
         });
         this->zoomToolStripMenuItem->Name = L"zoomToolStripMenuItem";
-        this->zoomToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->zoomToolStripMenuItem->Text = L"ÁY©ñ";
+        this->zoomToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->zoomToolStripMenuItem->Text = L"Zoom";
 
         this->zoomInToolStripMenuItem->Name = L"zoomInToolStripMenuItem";
         this->zoomInToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::Oemplus);
         this->zoomInToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->zoomInToolStripMenuItem->Text = L"©ñ¤j";
+        this->zoomInToolStripMenuItem->Text = L"Zoom In";
 
         this->zoomOutToolStripMenuItem->Name = L"zoomOutToolStripMenuItem";
         this->zoomOutToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::OemMinus);
         this->zoomOutToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->zoomOutToolStripMenuItem->Text = L"ÁY¤p";
+        this->zoomOutToolStripMenuItem->Text = L"Zoom Out";
 
         this->zoomResetToolStripMenuItem->Name = L"zoomResetToolStripMenuItem";
         this->zoomResetToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::D0);
         this->zoomResetToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->zoomResetToolStripMenuItem->Text = L"­«³]ÁY©ñ";
+        this->zoomResetToolStripMenuItem->Text = L"Reset";
 
         this->zoom50ToolStripMenuItem->Name = L"zoom50ToolStripMenuItem";
         this->zoom50ToolStripMenuItem->Size = System::Drawing::Size(180, 22);
@@ -291,87 +440,82 @@ namespace WebView2CppCliBrowser {
         this->zoom150ToolStripMenuItem->Text = L"150%";
         this->zoom150ToolStripMenuItem->Tag = 1.5;
 
-        // Background Color ¤l¿ï³æ
+        // Background Color å­é¸å–®
         this->backgroundColorToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
             this->whiteBackgroundToolStripMenuItem, this->blackBackgroundToolStripMenuItem,
                 this->blueBackgroundToolStripMenuItem, this->transparentBackgroundToolStripMenuItem
         });
         this->backgroundColorToolStripMenuItem->Name = L"backgroundColorToolStripMenuItem";
-        this->backgroundColorToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->backgroundColorToolStripMenuItem->Text = L"­I´ºÃC¦â";
+        this->backgroundColorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->backgroundColorToolStripMenuItem->Text = L"Background Color";
 
         this->whiteBackgroundToolStripMenuItem->Checked = true;
         this->whiteBackgroundToolStripMenuItem->Name = L"whiteBackgroundToolStripMenuItem";
         this->whiteBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->whiteBackgroundToolStripMenuItem->Text = L"¥Õ¦â";
+        this->whiteBackgroundToolStripMenuItem->Text = L"White";
         this->whiteBackgroundToolStripMenuItem->Tag = System::Drawing::Color::White;
 
         this->blackBackgroundToolStripMenuItem->Name = L"blackBackgroundToolStripMenuItem";
         this->blackBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->blackBackgroundToolStripMenuItem->Text = L"¶Â¦â";
+        this->blackBackgroundToolStripMenuItem->Text = L"Black";
         this->blackBackgroundToolStripMenuItem->Tag = System::Drawing::Color::Black;
 
         this->blueBackgroundToolStripMenuItem->Name = L"blueBackgroundToolStripMenuItem";
         this->blueBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->blueBackgroundToolStripMenuItem->Text = L"ÂÅ¦â";
+        this->blueBackgroundToolStripMenuItem->Text = L"Blue";
         this->blueBackgroundToolStripMenuItem->Tag = System::Drawing::Color::Blue;
 
         this->transparentBackgroundToolStripMenuItem->Name = L"transparentBackgroundToolStripMenuItem";
         this->transparentBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->transparentBackgroundToolStripMenuItem->Text = L"³z©ú";
+        this->transparentBackgroundToolStripMenuItem->Text = L"Transparent";
         this->transparentBackgroundToolStripMenuItem->Tag = System::Drawing::Color::Transparent;
 
         this->devToolsToolStripMenuItem->Name = L"devToolsToolStripMenuItem";
         this->devToolsToolStripMenuItem->ShortcutKeys = System::Windows::Forms::Keys::F12;
-        this->devToolsToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->devToolsToolStripMenuItem->Text = L"¶}µoªÌ¤u¨ã";
+        this->devToolsToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->devToolsToolStripMenuItem->Text = L"Developer Tools";
 
         this->viewSourceToolStripMenuItem->Name = L"viewSourceToolStripMenuItem";
         this->viewSourceToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::U);
-        this->viewSourceToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->viewSourceToolStripMenuItem->Text = L"ÀËµø­ì©l½X";
+        this->viewSourceToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->viewSourceToolStripMenuItem->Text = L"View Source";
 
-        // Script ¿ï³æ (Ä~Äò)
+        // Script é¸å–®
         this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
             this->injectScriptToolStripMenuItem, this->executeJavaScriptToolStripMenuItem, this->addHostObjectToolStripMenuItem
         });
         this->scriptToolStripMenuItem->Name = L"scriptToolStripMenuItem";
-        this->scriptToolStripMenuItem->Size = System::Drawing::Size(56, 20);
-        this->scriptToolStripMenuItem->Text = L"¸}¥»";
+        this->scriptToolStripMenuItem->Size = System::Drawing::Size(49, 20);
+        this->scriptToolStripMenuItem->Text = L"Script";
 
         this->injectScriptToolStripMenuItem->Name = L"injectScriptToolStripMenuItem";
-        this->injectScriptToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->injectScriptToolStripMenuItem->Text = L"ª`¤J¸}¥»";
+        this->injectScriptToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->injectScriptToolStripMenuItem->Text = L"Inject Script";
 
         this->executeJavaScriptToolStripMenuItem->Name = L"executeJavaScriptToolStripMenuItem";
-        this->executeJavaScriptToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->executeJavaScriptToolStripMenuItem->Text = L"°õ¦æJavaScript";
+        this->executeJavaScriptToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->executeJavaScriptToolStripMenuItem->Text = L"Execute JavaScript";
 
         this->addHostObjectToolStripMenuItem->Name = L"addHostObjectToolStripMenuItem";
-        this->addHostObjectToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->addHostObjectToolStripMenuItem->Text = L"¥[¤J¥D¾÷ª«¥ó";
+        this->addHostObjectToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->addHostObjectToolStripMenuItem->Text = L"Add Host Object";
 
-        // Settings ¿ï³æ
-        this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
-            this->userAgentToolStripMenuItem, this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem
-        });
-        this->settingsToolStripMenuItem->Name = L"settingsToolStripMenuItem";
-        this->settingsToolStripMenuItem->Size = System::Drawing::Size(44, 20);
-        this->settingsToolStripMenuItem->Text = L"³]©w";
+        // Scenario é¸å–®
+        this->scenarioToolStripMenuItem->Name = L"scenarioToolStripMenuItem";
+        this->scenarioToolStripMenuItem->Size = System::Drawing::Size(64, 20);
+        this->scenarioToolStripMenuItem->Text = L"Scenario";
 
-        this->userAgentToolStripMenuItem->Name = L"userAgentToolStripMenuItem";
-        this->userAgentToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->userAgentToolStripMenuItem->Text = L"¥Î¤á¥N²z";
+        // Audio é¸å–®
+        this->audioToolStripMenuItem->Name = L"audioToolStripMenuItem";
+        this->audioToolStripMenuItem->Size = System::Drawing::Size(51, 20);
+        this->audioToolStripMenuItem->Text = L"Audio";
 
-        this->cookieManagerToolStripMenuItem->Name = L"cookieManagerToolStripMenuItem";
-        this->cookieManagerToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->cookieManagerToolStripMenuItem->Text = L"Cookie ºÞ²z";
+        // Help é¸å–®
+        this->helpToolStripMenuItem->Name = L"helpToolStripMenuItem";
+        this->helpToolStripMenuItem->Size = System::Drawing::Size(44, 20);
+        this->helpToolStripMenuItem->Text = L"Help";
 
-        this->clearCacheToolStripMenuItem->Name = L"clearCacheToolStripMenuItem";
-        this->clearCacheToolStripMenuItem->Size = System::Drawing::Size(148, 22);
-        this->clearCacheToolStripMenuItem->Text = L"²M°£§Ö¨ú";
-
-        // ªí³æ³]©w
+        // è¡¨å–®è¨­å®š
         this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
         this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
         this->ClientSize = System::Drawing::Size(1000, 800);
@@ -381,14 +525,15 @@ namespace WebView2CppCliBrowser {
         this->Controls->Add(this->menuStrip1);
         this->MainMenuStrip = this->menuStrip1;
         this->Name = L"Form1";
-        this->Text = L"WebView2 ÂsÄý¾¹";
+        this->Text = L"WebView2WinFormsBrowser - Microsoft Edge WebView2";
 
         this->ResumeLayout(false);
         this->PerformLayout();
     }
+
     void Form1::InitializeAsync()
     {
-        // WebView2 ªì©l¤Æ
+        // WebView2 åˆå§‹åŒ–
         if (this->webView != nullptr)
         {
             try
@@ -397,7 +542,7 @@ namespace WebView2CppCliBrowser {
             }
             catch (System::Exception^ ex)
             {
-                MessageBox::Show("WebView2 ªì©l¤Æ¥¢±Ñ: " + ex->Message, "¿ù»~",
+                MessageBox::Show("WebView2 åˆå§‹åŒ–å¤±æ•—: " + ex->Message, "éŒ¯èª¤",
                     MessageBoxButtons::OK, MessageBoxIcon::Error);
             }
         }
@@ -424,25 +569,25 @@ namespace WebView2CppCliBrowser {
     {
         if (e->IsSuccess)
         {
-            // µù¥UÃB¥~¨Æ¥ó
+            // è¨»å†Šé¡å¤–äº‹ä»¶
             this->webView->CoreWebView2->DocumentTitleChanged += gcnew EventHandler<Object^>(this, &Form1::WebView_DocumentTitleChanged);
             this->webView->CoreWebView2->WindowCloseRequested += gcnew EventHandler<Object^>(this, &Form1::WebView_WindowCloseRequested);
             this->webView->CoreWebView2->NewWindowRequested += gcnew EventHandler<CoreWebView2NewWindowRequestedEventArgs^>(this, &Form1::WebView_NewWindowRequested);
 
-            // ¾É¯è¨ì¹w³]­¶­±
-            this->webView->CoreWebView2->Navigate("https://www.google.com");
-            this->statusLabel->Text = "WebView2 ªì©l¤Æ§¹¦¨";
+            // å°Žèˆªåˆ°é è¨­é é¢
+            this->webView->CoreWebView2->Navigate("https://appassets.example/AppStartPage.html");
+            this->statusLabel->Text = "WebView2 initialized successfully";
         }
         else
         {
-            MessageBox::Show("WebView2 ªì©l¤Æ¥¢±Ñ: " + e->InitializationException->Message,
-                "¿ù»~", MessageBoxButtons::OK, MessageBoxIcon::Error);
+            MessageBox::Show("WebView2 åˆå§‹åŒ–å¤±æ•—: " + e->InitializationException->Message,
+                "éŒ¯èª¤", MessageBoxButtons::OK, MessageBoxIcon::Error);
         }
     }
 
     void Form1::WebView_NavigationStarting(Object^ sender, CoreWebView2NavigationStartingEventArgs^ e)
     {
-        this->statusLabel->Text = "¥¿¦b¸ü¤J...";
+        this->statusLabel->Text = "Loading...";
         this->progressBar->Value = 0;
         this->progressBar->Visible = true;
         UpdateNavButtons();
@@ -453,11 +598,11 @@ namespace WebView2CppCliBrowser {
         this->progressBar->Visible = false;
         if (e->IsSuccess)
         {
-            this->statusLabel->Text = "¸ü¤J§¹¦¨";
+            this->statusLabel->Text = "Completed";
         }
         else
         {
-            this->statusLabel->Text = "¸ü¤J¥¢±Ñ";
+            this->statusLabel->Text = "Failed";
         }
         UpdateNavButtons();
     }
@@ -475,7 +620,7 @@ namespace WebView2CppCliBrowser {
         if (this->webView->CoreWebView2 != nullptr &&
             !String::IsNullOrEmpty(this->webView->CoreWebView2->DocumentTitle))
         {
-            this->Text = this->webView->CoreWebView2->DocumentTitle + " - WebView2 ÂsÄý¾¹";
+            this->Text = this->webView->CoreWebView2->DocumentTitle + " - WebView2WinFormsBrowser";
         }
     }
 
@@ -486,11 +631,13 @@ namespace WebView2CppCliBrowser {
 
     void Form1::WebView_NewWindowRequested(Object^ sender, CoreWebView2NewWindowRequestedEventArgs^ e)
     {
-        // ¦b·sµøµ¡¤¤¶}±Ò³sµ²
-        e->NewWindow = (gcnew Form1())->webView->CoreWebView2;
+        // åœ¨æ–°è¦–çª—ä¸­é–‹å•Ÿé€£çµ
+        Form1^ newForm = gcnew Form1();
+        newForm->Show();
+        e->NewWindow = newForm->webView->CoreWebView2;
     }
 
-    // ¾É¯è«ö¶s¨Æ¥ó
+    // å°ŽèˆªæŒ‰éˆ•äº‹ä»¶
     void Form1::btnBack_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView->CoreWebView2 != nullptr && this->webView->CoreWebView2->CanGoBack)
@@ -544,7 +691,7 @@ namespace WebView2CppCliBrowser {
         }
     }
 
-    // File ¿ï³æ¨Æ¥ó
+    // File é¸å–®äº‹ä»¶å¯¦ç¾
     void Form1::exitToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         Application::Exit();
@@ -556,14 +703,128 @@ namespace WebView2CppCliBrowser {
         newForm->Show();
     }
 
-    // Control ¿ï³æ¨Æ¥ó
+    // Print to PDF åŠŸèƒ½å¯¦ç¾ - Portrait æ¨¡å¼
+    void Form1::printToPDFPortraitToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        PrintToPDFWithOrientation(false); // Portrait
+    }
+
+    // Print to PDF åŠŸèƒ½å¯¦ç¾ - Landscape æ¨¡å¼
+    void Form1::printToPDFLandscapeToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        PrintToPDFWithOrientation(true); // Landscape
+    }
+
+    void Form1::PrintToPDFWithOrientation(bool isLandscape)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            SaveFileDialog^ saveDialog = gcnew SaveFileDialog();
+            saveDialog->Filter = "PDF Files|*.pdf";
+            saveDialog->Title = "Save as PDF";
+            saveDialog->FileName = "webpage.pdf";
+
+            if (saveDialog->ShowDialog() == System::Windows::Forms::DialogResult::OK)
+            {
+                try
+                {
+                    // å»ºç«‹åˆ—å°è¨­å®š
+                    auto printSettings = this->webView->CoreWebView2->Environment->CreatePrintSettings();
+
+                    // è¨­å®šæ–¹å‘
+                    if (isLandscape)
+                    {
+                        printSettings->Orientation = CoreWebView2PrintOrientation::Landscape;
+                    }
+                    else
+                    {
+                        printSettings->Orientation = CoreWebView2PrintOrientation::Portrait;
+                    }
+
+                    // è¨­å®šå…¶ä»–å¸¸ç”¨é¸é …
+                    printSettings->ShouldPrintBackgrounds = true;
+                    printSettings->ShouldPrintHeaderAndFooter = false;
+                    printSettings->MarginTop = 0.5;
+                    printSettings->MarginBottom = 0.5;
+                    printSettings->MarginLeft = 0.5;
+                    printSettings->MarginRight = 0.5;
+
+                    // åŸ·è¡Œåˆ—å°åˆ° PDF
+                    auto task = this->webView->CoreWebView2->PrintToPdfAsync(saveDialog->FileName, printSettings);
+                    task->ContinueWith(gcnew System::Action<Task<bool>^>(this, &Form1::OnPrintToPdfCompleted));
+                }
+                catch (System::Exception^ ex)
+                {
+                    MessageBox::Show("Print to PDF failed: " + ex->Message, "Error",
+                        MessageBoxButtons::OK, MessageBoxIcon::Error);
+                }
+            }
+        }
+    }
+
+    void Form1::OnPrintToPdfCompleted(Task<bool>^ task)
+    {
+        bool success = false;
+        String^ message;
+
+        try
+        {
+            success = task->Result;
+            message = success ? "PDF saved successfully!" : "Failed to save PDF.";
+        }
+        catch (System::Exception^ ex)
+        {
+            message = "Error saving PDF: " + ex->Message;
+        }
+
+        // åœ¨ UI åŸ·è¡Œç·’ä¸­é¡¯ç¤ºçµæžœ
+        this->Invoke(gcnew Action<String^>(this, &Form1::ShowPdfResult), message);
+    }
+
+    // Get Document Title åŠŸèƒ½å¯¦ç¾
+    void Form1::getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            String^ title = this->webView->CoreWebView2->DocumentTitle;
+            if (String::IsNullOrEmpty(title))
+            {
+                title = "(No title)";
+            }
+
+            MessageBox::Show("Document Title: " + title, "Get Document Title",
+                MessageBoxButtons::OK, MessageBoxIcon::Information);
+        }
+        else
+        {
+            MessageBox::Show("WebView2 is not initialized.", "Error",
+                MessageBoxButtons::OK, MessageBoxIcon::Error);
+        }
+    }
+
+    // Get User Data Folder åŠŸèƒ½å¯¦ç¾
+    void Form1::getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            String^ userDataFolder = this->webView->CoreWebView2->Environment->UserDataFolder;
+            MessageBox::Show("User Data Folder: " + userDataFolder, "Get User Data Folder",
+                MessageBoxButtons::OK, MessageBoxIcon::Information);
+        }
+        else
+        {
+            MessageBox::Show("WebView2 is not initialized.", "Error",
+                MessageBoxButtons::OK, MessageBoxIcon::Error);
+        }
+    }
+
+    // Control é¸å–®äº‹ä»¶
     void Form1::acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView->CoreWebView2 != nullptr)
         {
             bool enabled = this->acceleratorKeysToolStripMenuItem->Checked;
-            // ³]©w§Ö³tÁä±Ò¥Îª¬ºA
-            // ª`·N¡GWebView2 ªº§Ö³tÁä±±¨î»Ý­n³z¹L Settings
+            // è¨­å®šå¿«é€Ÿéµå•Ÿç”¨ç‹€æ…‹
             this->webView->CoreWebView2->Settings->AreDefaultContextMenusEnabled = enabled;
             this->webView->CoreWebView2->Settings->AreDevToolsEnabled = enabled;
         }
@@ -574,7 +835,7 @@ namespace WebView2CppCliBrowser {
         this->webView->AllowExternalDrop = this->allowExternalDropToolStripMenuItem->Checked;
     }
 
-    // View ¿ï³æ¨Æ¥ó
+    // View é¸å–®äº‹ä»¶
     void Form1::zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView->CoreWebView2 != nullptr)
@@ -616,7 +877,7 @@ namespace WebView2CppCliBrowser {
             System::Drawing::Color color = safe_cast<System::Drawing::Color>(menuItem->Tag);
             SetBackgroundColor(color);
 
-            // §ó·s¿ï¤¤ª¬ºA
+            // æ›´æ–°é¸ä¸­ç‹€æ…‹
             this->whiteBackgroundToolStripMenuItem->Checked = (menuItem == this->whiteBackgroundToolStripMenuItem);
             this->blackBackgroundToolStripMenuItem->Checked = (menuItem == this->blackBackgroundToolStripMenuItem);
             this->blueBackgroundToolStripMenuItem->Checked = (menuItem == this->blueBackgroundToolStripMenuItem);
@@ -642,23 +903,101 @@ namespace WebView2CppCliBrowser {
         }
     }
 
+    // Script é¸å–®äº‹ä»¶
+    void Form1::injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            String^ script = ShowInputDialog(
+                "Enter JavaScript code to inject:",
+                "Inject Script",
+                "alert('Hello from injected script!');");
+
+            if (!String::IsNullOrEmpty(script))
+            {
+                this->webView->CoreWebView2->ExecuteScriptAsync(script);
+            }
+        }
+    }
+
+    void Form1::executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            String^ script = ShowInputDialog(
+                "Enter JavaScript to execute:",
+                "Execute JavaScript",
+                "document.title");
+
+            if (!String::IsNullOrEmpty(script))
+            {
+                // åŸ·è¡Œè…³æœ¬ä¸¦è™•ç†çµæžœ
+                auto task = this->webView->CoreWebView2->ExecuteScriptAsync(script);
+                task->ContinueWith(gcnew System::Action<Task<String^>^>(this, &Form1::OnScriptExecuted));
+            }
+        }
+    }
+
+    void Form1::addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            String^ objectName = ShowInputDialog(
+                "Enter host object name:",
+                "Add Host Object",
+                "hostObject");
+
+            if (!String::IsNullOrEmpty(objectName))
+            {
+                MessageBox::Show("Host Object functionality requires custom class implementation\nObject name: " + objectName,
+                    "Information", MessageBoxButtons::OK, MessageBoxIcon::Information);
+            }
+        }
+    }
+
+    // Settings é¸å–®äº‹ä»¶
+    void Form1::userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            String^ currentUA = this->webView->CoreWebView2->Settings->UserAgent;
+            if (String::IsNullOrEmpty(currentUA))
+            {
+                currentUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+            }
+
+            String^ newUA = ShowInputDialog(
+                "Enter new User Agent:",
+                "Set User Agent",
+                currentUA);
+
+            if (!String::IsNullOrEmpty(newUA))
+            {
+                this->webView->CoreWebView2->Settings->UserAgent = newUA;
+                MessageBox::Show("User Agent updated. Reload page to take effect.", "Information",
+                    MessageBoxButtons::OK, MessageBoxIcon::Information);
+            }
+        }
+    }
+
     void Form1::cookieManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView->CoreWebView2 != nullptr)
         {
-            MessageBox::Show("Cookie ºÞ²z¥\¯à»Ý­n¨Ï¥Î CoreWebView2 ªº CookieManager API", "¸ê°T",
+            MessageBox::Show("Cookie management functionality requires CookieManager API implementation", "Information",
                 MessageBoxButtons::OK, MessageBoxIcon::Information);
         }
     }
+
     void Form1::clearCacheToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView->CoreWebView2 != nullptr)
         {
-            auto result = MessageBox::Show("½T©w­n²M°£©Ò¦³ÂsÄý¸ê®Æ¶Ü¡H", "½T»{",
+            auto result = MessageBox::Show("Are you sure you want to clear all browsing data?", "Confirm",
                 MessageBoxButtons::YesNo, MessageBoxIcon::Question);
             if (result == System::Windows::Forms::DialogResult::Yes)
             {
-                // ²M°£©Ò¦³ÂsÄý¸ê®Æ
+                // æ¸…é™¤æ‰€æœ‰ç€è¦½è³‡æ–™
                 auto kinds = CoreWebView2BrowsingDataKinds::AllDomStorage |
                     CoreWebView2BrowsingDataKinds::AllProfile |
                     CoreWebView2BrowsingDataKinds::BrowsingHistory |
@@ -666,12 +1005,13 @@ namespace WebView2CppCliBrowser {
                     CoreWebView2BrowsingDataKinds::DiskCache;
 
                 this->webView->CoreWebView2->Profile->ClearBrowsingDataAsync(kinds);
-                MessageBox::Show("ÂsÄý¸ê®Æ²M°£§¹¦¨", "¸ê°T",
+                MessageBox::Show("Browsing data cleared successfully", "Information",
                     MessageBoxButtons::OK, MessageBoxIcon::Information);
             }
         }
     }
-    // »²§U¤èªk
+
+    // è¼”åŠ©æ–¹æ³•
     void Form1::SetZoomLevel(double zoomLevel)
     {
         if (this->webView->CoreWebView2 != nullptr)
@@ -688,15 +1028,13 @@ namespace WebView2CppCliBrowser {
 
     void Form1::UpdateZoomMenuItems(double currentZoom)
     {
-        // §ó·sÁY©ñ¿ï³æ¶µªº¿ï¤¤ª¬ºA
+        // æ›´æ–°ç¸®æ”¾é¸å–®é …çš„é¸ä¸­ç‹€æ…‹
         this->zoom50ToolStripMenuItem->Checked = (Math::Abs(currentZoom - 0.5) < 0.01);
         this->zoom75ToolStripMenuItem->Checked = (Math::Abs(currentZoom - 0.75) < 0.01);
         this->zoom100ToolStripMenuItem->Checked = (Math::Abs(currentZoom - 1.0) < 0.01);
         this->zoom125ToolStripMenuItem->Checked = (Math::Abs(currentZoom - 1.25) < 0.01);
         this->zoom150ToolStripMenuItem->Checked = (Math::Abs(currentZoom - 1.5) < 0.01);
     }
-
-    // ¦b²{¦³ªº Form1.cpp ¤¤¥[¤J³o¨Ç¤èªk
 
     String^ Form1::ShowInputDialog(String^ prompt, String^ title, String^ defaultValue)
     {
@@ -708,80 +1046,6 @@ namespace WebView2CppCliBrowser {
         return nullptr;
     }
 
-    void Form1::injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
-    {
-        if (this->webView->CoreWebView2 != nullptr)
-        {
-            String^ script = ShowInputDialog(
-                "½Ð¿é¤J­nª`¤Jªº JavaScript ¥N½X:",
-                "ª`¤J¸}¥»",
-                "alert('Hello from injected script!');");
-
-            if (!String::IsNullOrEmpty(script))
-            {
-                this->webView->CoreWebView2->ExecuteScriptAsync(script);
-            }
-        }
-    }
-
-    void Form1::executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
-    {
-        if (this->webView->CoreWebView2 != nullptr)
-        {
-            String^ script = ShowInputDialog(
-                "½Ð¿é¤J­n°õ¦æªº JavaScript:",
-                "°õ¦æ JavaScript",
-                "document.title");
-
-            if (!String::IsNullOrEmpty(script))
-            {
-                // °õ¦æ¸}¥»¨Ã³B²zµ²ªG
-                auto task = this->webView->CoreWebView2->ExecuteScriptAsync(script);
-                task->ContinueWith(gcnew System::Action<Task<String^>^>(this, &Form1::OnScriptExecuted));
-            }
-        }
-    }
-
-    void Form1::userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
-    {
-        if (this->webView->CoreWebView2 != nullptr)
-        {
-            String^ currentUA = this->webView->CoreWebView2->Settings->UserAgent;
-            if (String::IsNullOrEmpty(currentUA))
-            {
-                currentUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
-            }
-
-            String^ newUA = ShowInputDialog(
-                "½Ð¿é¤J·sªº User Agent:",
-                "³]©w User Agent",
-                currentUA);
-
-            if (!String::IsNullOrEmpty(newUA))
-            {
-                this->webView->CoreWebView2->Settings->UserAgent = newUA;
-                MessageBox::Show("User Agent ¤w§ó·s¡A­«·s¸ü¤J­¶­±«á¥Í®Ä", "¸ê°T",
-                    MessageBoxButtons::OK, MessageBoxIcon::Information);
-            }
-        }
-    }
-
-    void Form1::addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
-    {
-        if (this->webView->CoreWebView2 != nullptr)
-        {
-            String^ objectName = ShowInputDialog(
-                "½Ð¿é¤J­n¥[¤Jªº¥D¾÷ª«¥ó¦WºÙ:",
-                "¥[¤J¥D¾÷ª«¥ó",
-                "hostObject");
-
-            if (!String::IsNullOrEmpty(objectName))
-            {
-                MessageBox::Show("Host Object ¥\¯à»Ý­n³Ð«Ø¦Û­qÃþ§O¨Ó¹ê²{\nª«¥ó¦WºÙ: " + objectName,
-                    "¸ê°T", MessageBoxButtons::OK, MessageBoxIcon::Information);
-            }
-        }
-    }
     void Form1::OnScriptExecuted(Task<String^>^ task)
     {
         if (task->IsCompleted && !task->IsFaulted)
@@ -789,7 +1053,7 @@ namespace WebView2CppCliBrowser {
             String^ result = task->Result;
             if (!String::IsNullOrEmpty(result) && result != "null")
             {
-                // ¦bUI½uµ{¤¤Åã¥Üµ²ªG
+                // åœ¨UIç·šç¨‹ä¸­é¡¯ç¤ºçµæžœ
                 this->Invoke(gcnew Action<String^>(this, &Form1::ShowScriptResult), result);
             }
         }
@@ -797,10 +1061,12 @@ namespace WebView2CppCliBrowser {
 
     void Form1::ShowScriptResult(String^ result)
     {
-        MessageBox::Show("¸}¥»°õ¦æµ²ªG:\n" + result, "JavaScript µ²ªG",
+        MessageBox::Show("Script execution result:\n" + result, "JavaScript Result",
             MessageBoxButtons::OK, MessageBoxIcon::Information);
     }
 
-
-
+    void WebView2CppCliBrowser::Form1::ShowPdfResult(String^ message)
+    {
+        MessageBox::Show(message, "Print to PDF", MessageBoxButtons::OK, MessageBoxIcon::Information);
+    }
 }
