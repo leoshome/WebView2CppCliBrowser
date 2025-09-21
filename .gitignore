@@ -1,0 +1,31 @@
+# Visual Studio
+.vs/
+
+# Visual C++
+*.VC.db
+*.VC.VC.opendb
+*.log
+*.pbi
+*.pdb
+*.tlog
+*.obj
+*.exe
+*.ilk
+*.suo
+*.user
+*.vcxproj.filters
+*.vcxproj.user
+ipch/
+Debug/
+Release/
+
+# NuGet
+packages/
+*.nupkg
+.nuget/
+NuGet.Config
+
+# User-specific temporary files
+x64/
+*.log
+*.tmp
