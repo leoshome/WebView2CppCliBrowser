@@ -80,8 +80,13 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ getUserDataFolderToolStripMenuItem;
         ToolStripMenuItem^ exitToolStripMenuItem;
 
-        // Process 選單 (新增 - 如圖片中所見)
+        // Process 選單項目
         ToolStripMenuItem^ processToolStripMenuItem;
+        ToolStripMenuItem^ browserProcessInfoToolStripMenuItem;
+        ToolStripMenuItem^ crashBrowserProcessToolStripMenuItem;
+        ToolStripMenuItem^ crashRenderProcessToolStripMenuItem;
+        ToolStripMenuItem^ performanceInfoToolStripMenuItem;
+        ToolStripMenuItem^ taskManagerToolStripMenuItem;        
 
         // Window 選單 (新增 - 如圖片中所見)
         ToolStripMenuItem^ windowToolStripMenuItem;
@@ -162,6 +167,16 @@ namespace WebView2CppCliBrowser {
         void getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
+        // Process 選單事件
+        void browserProcessInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void crashBrowserProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void crashRenderProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void performanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void taskManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        // Process 相關輔助方法
+        void ShowProcessInfo();
+        void OnProcessInfoReceived(String^ info);
+        void WebView_ProcessFailed(Object^ sender, CoreWebView2ProcessFailedEventArgs^ e);
         // Control 選單事件
         void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void allowExternalDropToolStripMenuItem_Click(Object^ sender, EventArgs^ e);

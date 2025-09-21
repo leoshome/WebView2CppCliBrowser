@@ -14,6 +14,7 @@ namespace WebView2CppCliBrowser {
         this->Size = System::Drawing::Size(400, 150);
         this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedDialog;
         this->MaximizeBox = false;
+        this->MinimizeBox = false;
         this->StartPosition = FormStartPosition::CenterParent;
 
         // 建立控制項
@@ -94,6 +95,13 @@ namespace WebView2CppCliBrowser {
         this->getDocumentTitleToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::getDocumentTitleToolStripMenuItem_Click);
         this->getUserDataFolderToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::getUserDataFolderToolStripMenuItem_Click);
 
+        // Process 選單事件 (新增)
+        this->browserProcessInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::browserProcessInfoToolStripMenuItem_Click);
+        this->crashBrowserProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashBrowserProcessToolStripMenuItem_Click);
+        this->crashRenderProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashRenderProcessToolStripMenuItem_Click);
+        this->performanceInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::performanceInfoToolStripMenuItem_Click);
+        this->taskManagerToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::taskManagerToolStripMenuItem_Click);
+
         // Control 選單事件
         this->acceleratorKeysToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::acceleratorKeysToolStripMenuItem_Click);
         this->allowExternalDropToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::allowExternalDropToolStripMenuItem_Click);
@@ -171,6 +179,13 @@ namespace WebView2CppCliBrowser {
         this->getUserDataFolderToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->exitToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
+        // Process 選單項目 (新增完整定義)
+        this->browserProcessInfoToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->crashBrowserProcessToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->crashRenderProcessToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->performanceInfoToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->taskManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+
         this->controlToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->acceleratorKeysToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->allowExternalDropToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -226,22 +241,22 @@ namespace WebView2CppCliBrowser {
         this->btnBack->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnBack->Name = L"btnBack";
         this->btnBack->Size = System::Drawing::Size(35, 22);
-        this->btnBack->Text = L"Back";
+        this->btnBack->Text = L"←";
 
         this->btnForward->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnForward->Name = L"btnForward";
         this->btnForward->Size = System::Drawing::Size(35, 22);
-        this->btnForward->Text = L"Forward";
+        this->btnForward->Text = L"→";
 
         this->btnReload->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnReload->Name = L"btnReload";
         this->btnReload->Size = System::Drawing::Size(50, 22);
-        this->btnReload->Text = L"Reload";
+        this->btnReload->Text = L"⟳";
 
         this->btnStop->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnStop->Name = L"btnStop";
         this->btnStop->Size = System::Drawing::Size(35, 22);
-        this->btnStop->Text = L"Cancel";
+        this->btnStop->Text = L"×";
 
         this->txtAddress->Name = L"txtAddress";
         this->txtAddress->Size = System::Drawing::Size(500, 25);
@@ -270,21 +285,23 @@ namespace WebView2CppCliBrowser {
         // 主選單設定
         this->menuStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(9) {
             this->fileToolStripMenuItem, this->processToolStripMenuItem, this->windowToolStripMenuItem,
-                this->settingsToolStripMenuItem, this->viewToolStripMenuItem, this->scriptToolStripMenuItem,
-                this->scenarioToolStripMenuItem, this->audioToolStripMenuItem, this->helpToolStripMenuItem
+            this->settingsToolStripMenuItem, this->viewToolStripMenuItem, this->scriptToolStripMenuItem,
+            this->scenarioToolStripMenuItem, this->audioToolStripMenuItem, this->helpToolStripMenuItem
         });
         this->menuStrip1->Location = System::Drawing::Point(0, 0);
         this->menuStrip1->Name = L"menuStrip1";
         this->menuStrip1->Size = System::Drawing::Size(1000, 24);
         this->menuStrip1->TabIndex = 2;
 
-        // File 選單
-        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
-                this->printToPDFToolStripMenuItem,
-                this->getDocumentTitleToolStripMenuItem,
-                this->getUserDataFolderToolStripMenuItem,
-                gcnew System::Windows::Forms::ToolStripSeparator(),
-                this->exitToolStripMenuItem
+        // File 選單設定 - 修正版本
+        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(7) {
+            this->newWindowToolStripMenuItem,
+            gcnew System::Windows::Forms::ToolStripSeparator(),
+            this->printToPDFToolStripMenuItem,
+            this->getDocumentTitleToolStripMenuItem,
+            this->getUserDataFolderToolStripMenuItem,
+            gcnew System::Windows::Forms::ToolStripSeparator(),
+            this->exitToolStripMenuItem
         });
         this->fileToolStripMenuItem->Name = L"fileToolStripMenuItem";
         this->fileToolStripMenuItem->Size = System::Drawing::Size(37, 20);
@@ -324,13 +341,44 @@ namespace WebView2CppCliBrowser {
         this->exitToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->exitToolStripMenuItem->Text = L"Exit";
 
-        // Process 選單
-        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(1) {
-            this->newWindowToolStripMenuItem
-        });        
+        // Process 選單設定 - 完整功能
+        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(7) {
+            this->browserProcessInfoToolStripMenuItem,
+            gcnew System::Windows::Forms::ToolStripSeparator(),
+            this->crashBrowserProcessToolStripMenuItem,
+            this->crashRenderProcessToolStripMenuItem,
+            gcnew System::Windows::Forms::ToolStripSeparator(),
+            this->performanceInfoToolStripMenuItem,
+            this->taskManagerToolStripMenuItem
+        });
         this->processToolStripMenuItem->Name = L"processToolStripMenuItem";
         this->processToolStripMenuItem->Size = System::Drawing::Size(59, 20);
         this->processToolStripMenuItem->Text = L"Process";
+
+        // Browser Process Info
+        this->browserProcessInfoToolStripMenuItem->Name = L"browserProcessInfoToolStripMenuItem";
+        this->browserProcessInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->browserProcessInfoToolStripMenuItem->Text = L"Browser Process Info";
+
+        // Crash Browser Process
+        this->crashBrowserProcessToolStripMenuItem->Name = L"crashBrowserProcessToolStripMenuItem";
+        this->crashBrowserProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->crashBrowserProcessToolStripMenuItem->Text = L"Crash Browser Process";
+
+        // Crash Render Process
+        this->crashRenderProcessToolStripMenuItem->Name = L"crashRenderProcessToolStripMenuItem";
+        this->crashRenderProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->crashRenderProcessToolStripMenuItem->Text = L"Crash Render Process";
+
+        // Performance Info
+        this->performanceInfoToolStripMenuItem->Name = L"performanceInfoToolStripMenuItem";
+        this->performanceInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->performanceInfoToolStripMenuItem->Text = L"Performance Info";
+
+        // Task Manager
+        this->taskManagerToolStripMenuItem->Name = L"taskManagerToolStripMenuItem";
+        this->taskManagerToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->taskManagerToolStripMenuItem->Text = L"Task Manager";
 
         // Window 選單
         this->windowToolStripMenuItem->Name = L"windowToolStripMenuItem";
@@ -340,8 +388,8 @@ namespace WebView2CppCliBrowser {
         // Settings 選單
         this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->controlToolStripMenuItem, this->userAgentToolStripMenuItem,
-                this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem,
-                gcnew System::Windows::Forms::ToolStripSeparator()
+            this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem,
+            gcnew System::Windows::Forms::ToolStripSeparator()
         });
         this->settingsToolStripMenuItem->Name = L"settingsToolStripMenuItem";
         this->settingsToolStripMenuItem->Size = System::Drawing::Size(61, 20);
@@ -382,7 +430,7 @@ namespace WebView2CppCliBrowser {
         // View 選單
         this->viewToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
             this->zoomToolStripMenuItem, this->backgroundColorToolStripMenuItem,
-                this->devToolsToolStripMenuItem, this->viewSourceToolStripMenuItem
+            this->devToolsToolStripMenuItem, this->viewSourceToolStripMenuItem
         });
         this->viewToolStripMenuItem->Name = L"viewToolStripMenuItem";
         this->viewToolStripMenuItem->Size = System::Drawing::Size(44, 20);
@@ -391,9 +439,9 @@ namespace WebView2CppCliBrowser {
         // Zoom 子選單
         this->zoomToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  > {
             this->zoomInToolStripMenuItem, this->zoomOutToolStripMenuItem, this->zoomResetToolStripMenuItem,
-                gcnew System::Windows::Forms::ToolStripSeparator(),
-                this->zoom50ToolStripMenuItem, this->zoom75ToolStripMenuItem,
-                this->zoom100ToolStripMenuItem, this->zoom125ToolStripMenuItem, this->zoom150ToolStripMenuItem
+            gcnew System::Windows::Forms::ToolStripSeparator(),
+            this->zoom50ToolStripMenuItem, this->zoom75ToolStripMenuItem,
+            this->zoom100ToolStripMenuItem, this->zoom125ToolStripMenuItem, this->zoom150ToolStripMenuItem
         });
         this->zoomToolStripMenuItem->Name = L"zoomToolStripMenuItem";
         this->zoomToolStripMenuItem->Size = System::Drawing::Size(180, 22);
@@ -443,7 +491,7 @@ namespace WebView2CppCliBrowser {
         // Background Color 子選單
         this->backgroundColorToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
             this->whiteBackgroundToolStripMenuItem, this->blackBackgroundToolStripMenuItem,
-                this->blueBackgroundToolStripMenuItem, this->transparentBackgroundToolStripMenuItem
+            this->blueBackgroundToolStripMenuItem, this->transparentBackgroundToolStripMenuItem
         });
         this->backgroundColorToolStripMenuItem->Name = L"backgroundColorToolStripMenuItem";
         this->backgroundColorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
@@ -573,6 +621,9 @@ namespace WebView2CppCliBrowser {
             this->webView->CoreWebView2->DocumentTitleChanged += gcnew EventHandler<Object^>(this, &Form1::WebView_DocumentTitleChanged);
             this->webView->CoreWebView2->WindowCloseRequested += gcnew EventHandler<Object^>(this, &Form1::WebView_WindowCloseRequested);
             this->webView->CoreWebView2->NewWindowRequested += gcnew EventHandler<CoreWebView2NewWindowRequestedEventArgs^>(this, &Form1::WebView_NewWindowRequested);
+            
+            // 註冊進程失敗事件 (新增)
+            this->webView->CoreWebView2->ProcessFailed += gcnew EventHandler<CoreWebView2ProcessFailedEventArgs^>(this, &Form1::WebView_ProcessFailed);
 
             // 導航到預設頁面
             this->webView->CoreWebView2->Navigate("https://appassets.example/AppStartPage.html");
@@ -635,6 +686,65 @@ namespace WebView2CppCliBrowser {
         Form1^ newForm = gcnew Form1();
         newForm->Show();
         e->NewWindow = newForm->webView->CoreWebView2;
+    }
+
+    // Process Failed Event Handler - 處理進程失敗事件 (修正版)
+    void Form1::WebView_ProcessFailed(Object^ sender, CoreWebView2ProcessFailedEventArgs^ e)
+    {
+        String^ processKind;
+        switch (e->ProcessFailedKind)  // 修正：使用 ProcessFailedKind 而不是 Kind
+        {
+        case CoreWebView2ProcessFailedKind::BrowserProcessExited:
+            processKind = "Browser Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::RenderProcessExited:
+            processKind = "Render Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::RenderProcessUnresponsive:
+            processKind = "Render Process Unresponsive";
+            break;
+        case CoreWebView2ProcessFailedKind::FrameRenderProcessExited:
+            processKind = "Frame Render Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::UtilityProcessExited:
+            processKind = "Utility Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::SandboxHelperProcessExited:
+            processKind = "Sandbox Helper Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::GpuProcessExited:
+            processKind = "GPU Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::PpapiPluginProcessExited:
+            processKind = "PPAPI Plugin Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::PpapiBrokerProcessExited:
+            processKind = "PPAPI Broker Process Exited";
+            break;
+        case CoreWebView2ProcessFailedKind::UnknownProcessExited:
+            processKind = "Unknown Process Exited";
+            break;
+        default:
+            processKind = "Unknown Process Failure";
+            break;
+        }
+
+        String^ message = String::Format(
+            "Process Failed Event:\n\n" +
+            "Kind: {0}\n" +
+            "Process Description: {1}\n" +
+            "Exit Code: {2}\n" +
+            "Reason: {3}",
+            processKind,
+            e->ProcessDescription,
+            e->ExitCode,
+            e->Reason.ToString()  // 新增：顯示失敗原因
+        );
+
+        // 在 UI 執行緒中顯示訊息
+        this->Invoke(gcnew System::Action<String^>([this](String^ msg) {
+            MessageBox::Show(msg, "Process Failed", MessageBoxButtons::OK, MessageBoxIcon::Warning);
+        }), message);
     }
 
     // 導航按鈕事件
@@ -762,24 +872,101 @@ namespace WebView2CppCliBrowser {
         }
     }
 
-    void Form1::OnPrintToPdfCompleted(Task<bool>^ task)
+    // Print to PDF 輔助方法 - 修正版本
+    void Form1::PrintToPDFWithOrientation(bool isLandscape)
     {
-        bool success = false;
-        String^ message;
-
-        try
+        if (this->webView->CoreWebView2 != nullptr)
         {
-            success = task->Result;
-            message = success ? "PDF saved successfully!" : "Failed to save PDF.";
-        }
-        catch (System::Exception^ ex)
-        {
-            message = "Error saving PDF: " + ex->Message;
-        }
+            SaveFileDialog^ saveDialog = gcnew SaveFileDialog();
+            saveDialog->Filter = "PDF Files|*.pdf";
+            saveDialog->Title = "Save as PDF";
+            saveDialog->FileName = "webpage.pdf";
 
-        // 在 UI 執行緒中顯示結果
-        this->Invoke(gcnew Action<String^>(this, &Form1::ShowPdfResult), message);
+            if (saveDialog->ShowDialog() == System::Windows::Forms::DialogResult::OK)
+            {
+                try
+                {
+                    // 建立列印設定
+                    auto printSettings = this->webView->CoreWebView2->Environment->CreatePrintSettings();
+
+                    // 設定方向
+                    if (isLandscape)
+                    {
+                        printSettings->Orientation = CoreWebView2PrintOrientation::Landscape;
+                    }
+                    else
+                    {
+                        printSettings->Orientation = CoreWebView2PrintOrientation::Portrait;
+                    }
+
+                    // 設定其他常用選項
+                    printSettings->ShouldPrintBackgrounds = true;
+                    printSettings->ShouldPrintHeaderAndFooter = false;
+                    printSettings->MarginTop = 0.5;
+                    printSettings->MarginBottom = 0.5;
+                    printSettings->MarginLeft = 0.5;
+                    printSettings->MarginRight = 0.5;
+
+                    // 執行列印到 PDF
+                    auto task = this->webView->CoreWebView2->PrintToPdfAsync(saveDialog->FileName, printSettings);
+                    task->ContinueWith(gcnew System::Action<Task<bool>^>(this, &Form1::OnPrintToPdfCompleted));
+                }
+                catch (System::Exception^ ex)
+                {
+                    MessageBox::Show("Print to PDF failed: " + ex->Message, "Error",
+                        MessageBoxButtons::OK, MessageBoxIcon::Error);
+                }
+            }
+        }
     }
+
+// Print to PDF 輔助方法 - 修正版本
+void Form1::PrintToPDFWithOrientation(bool isLandscape)
+{
+    if (this->webView->CoreWebView2 != nullptr)
+    {
+        SaveFileDialog^ saveDialog = gcnew SaveFileDialog();
+        saveDialog->Filter = "PDF Files|*.pdf";
+        saveDialog->Title = "Save as PDF";
+        saveDialog->FileName = "webpage.pdf";
+
+        if (saveDialog->ShowDialog() == System::Windows::Forms::DialogResult::OK)
+        {
+            try
+            {
+                // 建立列印設定
+                auto printSettings = this->webView->CoreWebView2->Environment->CreatePrintSettings();
+
+                // 設定方向
+                if (isLandscape)
+                {
+                    printSettings->Orientation = CoreWebView2PrintOrientation::Landscape;
+                }
+                else
+                {
+                    printSettings->Orientation = CoreWebView2PrintOrientation::Portrait;
+                }
+
+                // 設定其他常用選項
+                printSettings->ShouldPrintBackgrounds = true;
+                printSettings->ShouldPrintHeaderAndFooter = false;
+                printSettings->MarginTop = 0.5;
+                printSettings->MarginBottom = 0.5;
+                printSettings->MarginLeft = 0.5;
+                printSettings->MarginRight = 0.5;
+
+                // 執行列印到 PDF
+                auto task = this->webView->CoreWebView2->PrintToPdfAsync(saveDialog->FileName, printSettings);
+                task->ContinueWith(gcnew System::Action<Task<bool>^>(this, &Form1::OnPrintToPdfCompleted));
+            }
+            catch (System::Exception^ ex)
+            {
+                MessageBox::Show("Print to PDF failed: " + ex->Message, "Error",
+                    MessageBoxButtons::OK, MessageBoxIcon::Error);
+            }
+        }
+    }
+}
 
     // Get Document Title 功能實現
     void Form1::getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
@@ -814,6 +1001,136 @@ namespace WebView2CppCliBrowser {
         else
         {
             MessageBox::Show("WebView2 is not initialized.", "Error",
+                MessageBoxButtons::OK, MessageBoxIcon::Error);
+        }
+    }
+
+    // Process 選單事件實現 (新增完整功能)
+    // Browser Process Info - 顯示瀏覽器進程資訊
+    void Form1::browserProcessInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            try
+            {
+                // 取得進程資訊
+                auto processId = this->webView->CoreWebView2->BrowserProcessId;
+                auto environment = this->webView->CoreWebView2->Environment;
+                
+                String^ info = String::Format(
+                    "Browser Process Information:\n\n" +
+                    "Process ID: {0}\n" +
+                    "User Data Folder: {1}\n" +
+                    "Browser Version: {2}",
+                    processId,
+                    environment->UserDataFolder,
+                    environment->BrowserVersionString
+                );
+
+                MessageBox::Show(info, "Browser Process Info", 
+                    MessageBoxButtons::OK, MessageBoxIcon::Information);
+            }
+            catch (System::Exception^ ex)
+            {
+                MessageBox::Show("Error getting process info: " + ex->Message, "Error",
+                    MessageBoxButtons::OK, MessageBoxIcon::Error);
+            }
+        }
+    }
+
+    // Crash Browser Process - 崩潰瀏覽器進程（測試用）
+    void Form1::crashBrowserProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        auto result = MessageBox::Show(
+            "This will crash the browser process and may cause data loss.\nAre you sure you want to continue?",
+            "Warning", MessageBoxButtons::YesNo, MessageBoxIcon::Warning);
+        
+        if (result == System::Windows::Forms::DialogResult::Yes)
+        {
+            if (this->webView->CoreWebView2 != nullptr)
+            {
+                try
+                {
+                    // 執行會導致瀏覽器進程崩潰的腳本
+                    String^ crashScript = "window.location = 'edge://crash/';";
+                    this->webView->CoreWebView2->ExecuteScriptAsync(crashScript);
+                }
+                catch (System::Exception^ ex)
+                {
+                    MessageBox::Show("Error: " + ex->Message, "Error",
+                        MessageBoxButtons::OK, MessageBoxIcon::Error);
+                }
+            }
+        }
+    }
+
+    // Crash Render Process - 崩潰渲染進程（測試用）
+    void Form1::crashRenderProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        auto result = MessageBox::Show(
+            "This will crash the render process.\nAre you sure you want to continue?",
+            "Warning", MessageBoxButtons::YesNo, MessageBoxIcon::Warning);
+        
+        if (result == System::Windows::Forms::DialogResult::Yes)
+        {
+            if (this->webView->CoreWebView2 != nullptr)
+            {
+                try
+                {
+                    // 執行會導致渲染進程崩潰的腳本
+                    String^ crashScript = "window.location = 'edge://crash/renderer';";
+                    this->webView->CoreWebView2->ExecuteScriptAsync(crashScript);
+                }
+                catch (System::Exception^ ex)
+                {
+                    MessageBox::Show("Error: " + ex->Message, "Error",
+                        MessageBoxButtons::OK, MessageBoxIcon::Error);
+                }
+            }
+        }
+    }
+
+    // Performance Info - 顯示效能資訊
+void Form1::performanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+{
+    if (this->webView->CoreWeb2 != nullptr)
+    {
+        String^ script = "..."; // 您的 JS 字串
+        auto task = this->webView->CoreWeb2->ExecuteScriptAsync(script);
+        task->ContinueWith(gcnew System::Action<Task<String^>^>(this, &Form1::performanceInfoScriptCompleted));
+    }
+}
+
+    // Task Manager - 開啟工作管理員
+    void Form1::taskManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        try
+        {
+            // 開啟 Windows 工作管理員
+            System::Diagnostics::Process::Start("taskmgr.exe");
+        }
+        catch (System::Exception^ ex)
+        {
+            MessageBox::Show("Error opening Task Manager: " + ex->Message, "Error",
+                MessageBoxButtons::OK, MessageBoxIcon::Error);
+        }
+    }
+
+    // 處理效能資訊回傳 (新增)
+    void Form1::OnProcessInfoReceived(String^ jsonResult)
+    {
+        try
+        {
+            // 簡單解析並顯示效能資訊（實際應用中可以使用 JSON 解析器）
+            String^ displayText = "Performance Information:\n\n" + 
+                                  jsonResult->Replace("{", "")->Replace("}", "")->Replace(",", "\n")->Replace("\"", "");
+            
+            MessageBox::Show(displayText, "Performance Info", 
+                MessageBoxButtons::OK, MessageBoxIcon::Information);
+        }
+        catch (System::Exception^ ex)
+        {
+            MessageBox::Show("Error processing performance data: " + ex->Message, "Error",
                 MessageBoxButtons::OK, MessageBoxIcon::Error);
         }
     }
@@ -1058,15 +1375,17 @@ namespace WebView2CppCliBrowser {
             }
         }
     }
+    void Form1::performanceInfoScriptCompleted(Task<String^>^ t)
+    {
+        if (t->IsCompleted && !t->IsFaulted)
+        {
+            this->Invoke(gcnew Action<String^>(this, &Form1::OnPerformanceInfoReceived), t->Result);
+        }
+    }
 
     void Form1::ShowScriptResult(String^ result)
     {
         MessageBox::Show("Script execution result:\n" + result, "JavaScript Result",
             MessageBoxButtons::OK, MessageBoxIcon::Information);
-    }
-
-    void WebView2CppCliBrowser::Form1::ShowPdfResult(String^ message)
-    {
-        MessageBox::Show(message, "Print to PDF", MessageBoxButtons::OK, MessageBoxIcon::Information);
     }
 }
