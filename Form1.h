@@ -82,6 +82,10 @@ namespace WebView2CppCliBrowser {
 
         // Process 選單 (新增 - 如圖片中所見)
         ToolStripMenuItem^ processToolStripMenuItem;
+        ToolStripMenuItem^ showBrowserProcessInfoToolStripMenuItem;
+        ToolStripMenuItem^ crashBrowserProcessToolStripMenuItem;
+        ToolStripMenuItem^ crashRendererProcessToolStripMenuItem;
+        ToolStripMenuItem^ showPerformanceInfoToolStripMenuItem;
 
         // Window 選單 (新增 - 如圖片中所見)
         ToolStripMenuItem^ windowToolStripMenuItem;
@@ -167,6 +171,12 @@ namespace WebView2CppCliBrowser {
         void printToPDFLandscapeToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+
+        // Process 選單事件
+        void showBrowserProcessInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void crashBrowserProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void crashRendererProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void showPerformanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
         // Control 選單事件
         void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);

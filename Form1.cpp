@@ -127,6 +127,12 @@ namespace WebView2CppCliBrowser {
         // Help 選單事件
         this->aboutToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::aboutToolStripMenuItem_Click);
         this->openWebView2DevToolsToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::openWebView2DevToolsToolStripMenuItem_Click);
+
+        // Process 選單事件
+        this->showBrowserProcessInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showBrowserProcessInfoToolStripMenuItem_Click);
+        this->crashBrowserProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashBrowserProcessToolStripMenuItem_Click);
+        this->crashRendererProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashRendererProcessToolStripMenuItem_Click);
+        this->showPerformanceInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showPerformanceInfoToolStripMenuItem_Click);
     }
 
     Form1::~Form1()
@@ -158,6 +164,10 @@ namespace WebView2CppCliBrowser {
         // 主選單項目
         this->fileToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->processToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->showBrowserProcessInfoToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->crashBrowserProcessToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->crashRendererProcessToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->showPerformanceInfoToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->windowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->settingsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -331,12 +341,35 @@ namespace WebView2CppCliBrowser {
         this->exitToolStripMenuItem->Text = L"Exit";
 
         // Process 選單
-        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(1) {
-            this->newWindowToolStripMenuItem
-        });        
+        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
+            this->showBrowserProcessInfoToolStripMenuItem,
+            this->crashBrowserProcessToolStripMenuItem,
+            this->crashRendererProcessToolStripMenuItem,
+            this->showPerformanceInfoToolStripMenuItem
+        });
         this->processToolStripMenuItem->Name = L"processToolStripMenuItem";
         this->processToolStripMenuItem->Size = System::Drawing::Size(59, 20);
         this->processToolStripMenuItem->Text = L"Process";
+
+        this->showBrowserProcessInfoToolStripMenuItem->Name = L"showBrowserProcessInfoToolStripMenuItem";
+        this->showBrowserProcessInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->showBrowserProcessInfoToolStripMenuItem->Text = L"Show Browser Process Info";
+        this->showBrowserProcessInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showBrowserProcessInfoToolStripMenuItem_Click);
+
+        this->crashBrowserProcessToolStripMenuItem->Name = L"crashBrowserProcessToolStripMenuItem";
+        this->crashBrowserProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->crashBrowserProcessToolStripMenuItem->Text = L"Crash Browser Process";
+        this->crashBrowserProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashBrowserProcessToolStripMenuItem_Click);
+
+        this->crashRendererProcessToolStripMenuItem->Name = L"crashRendererProcessToolStripMenuItem";
+        this->crashRendererProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->crashRendererProcessToolStripMenuItem->Text = L"Crash Renderer Process";
+        this->crashRendererProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashRendererProcessToolStripMenuItem_Click);
+
+        this->showPerformanceInfoToolStripMenuItem->Name = L"showPerformanceInfoToolStripMenuItem";
+        this->showPerformanceInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->showPerformanceInfoToolStripMenuItem->Text = L"Show Performance Info";
+        this->showPerformanceInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showPerformanceInfoToolStripMenuItem_Click);
 
         // Window 選單
         this->windowToolStripMenuItem->Name = L"windowToolStripMenuItem";
@@ -834,6 +867,73 @@ namespace WebView2CppCliBrowser {
         {
             MessageBox::Show("WebView2 is not initialized.", "Error",
                 MessageBoxButtons::OK, MessageBoxIcon::Error);
+        }
+    }
+
+    // Process 選單事件
+    void Form1::showBrowserProcessInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            //this->webView->CoreWebView2->OpenBrowserProcessTaskManager();
+            //var browserInfo = this.webView2Control.CoreWebView2.BrowserProcessId;
+            //MessageBox.Show(this, "Browser ID: " + browserInfo.ToString(), "Process ID");
+            System::UInt32 browserInfo = this->webView->CoreWebView2->BrowserProcessId;
+            MessageBox::Show("Browser ID: " + browserInfo, "Process ID");
+        }
+    }
+
+    void Form1::crashBrowserProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            this->webView->CoreWebView2->Navigate("edge://inducebrowsercrashforrealz");
+        }
+    }
+
+    void Form1::crashRendererProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            this->webView->CoreWebView2->CallDevToolsProtocolMethodAsync("Page.crash", "{}");
+        }
+    }
+
+    void Form1::showPerformanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            //System::UInt32 processId = WebViewEnvironment->GetProcessInfos();
+            auto processInfoList = this->webView->CoreWebView2->Environment->GetProcessInfos();
+            System::UInt32 processListCount = processInfoList->Count;
+            String^ message;
+            if (processListCount == 0)
+            {
+                message = gcnew String("No process found.");
+            }
+            else
+            {
+                message = gcnew String(processListCount.ToString() + " processes found:\n\n");
+                for (int i = 0; i < processListCount; ++i)
+                {
+                    int processId = safe_cast<int>(processInfoList[i]->ProcessId);
+                    CoreWebView2ProcessKind processKind = processInfoList[i]->Kind;
+                    System::Diagnostics::Process^ proc = System::Diagnostics::Process::GetProcessById(processId);
+                    __int64 memoryInBytes = proc->PrivateMemorySize64;
+                    __int64 b2kb = memoryInBytes / 1024;
+                    
+                    message = String::Concat(message, 
+                        "Process ID: ", processId.ToString(), 
+                        ", Process Kind: ", processKind.ToString(),
+                        ", Memory Usage: ", b2kb.ToString(), " KB\n");
+                }
+            }
+            MessageBox::Show(message, "Process Info");
+
+            // 這裡可以根據需求顯示性能資訊，例如使用 DevTools Protocol 獲取
+            // 由於沒有直接的 API 顯示性能視窗，這裡可以開啟 DevTools 或顯示一個訊息
+            //MessageBox::Show("Performance information can be viewed in Developer Tools (F12).", "Performance Info",
+            //    MessageBoxButtons::OK, MessageBoxIcon::Information);
         }
     }
 
