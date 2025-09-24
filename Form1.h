@@ -1,6 +1,7 @@
-#pragma once
+ï»¿#pragma once
 
 #include <msclr/marshal_cppstd.h>
+#include <vector>
 
 using namespace System;
 using namespace System::ComponentModel;
@@ -11,10 +12,11 @@ using namespace System::Drawing;
 using namespace System::Threading::Tasks;
 using namespace Microsoft::Web::WebView2::Core;
 using namespace Microsoft::Web::WebView2::WinForms;
+using namespace System::Collections::Generic;
 
 namespace WebView2CppCliBrowser {
 
-    // ¦Û­q¿é¤J¹ï¸Ü®ØÃþ
+    // Custom input dialog class
     public ref class InputDialog : public System::Windows::Forms::Form
     {
     private:
@@ -42,49 +44,41 @@ namespace WebView2CppCliBrowser {
             this->okButton = gcnew System::Windows::Forms::Button();
             this->cancelButton = gcnew System::Windows::Forms::Button();
 
-            this->SuspendLayout();
-
+            // Set dialog properties
             this->Text = title;
-            this->Size = System::Drawing::Size(400, 180);
-            this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
             this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedDialog;
+            this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
             this->MaximizeBox = false;
             this->MinimizeBox = false;
+            this->AcceptButton = okButton;
+            this->CancelButton = cancelButton;
+            this->Size = System::Drawing::Size(400, 150);
 
-            this->promptLabel->Text = prompt;
-            this->promptLabel->Location = System::Drawing::Point(12, 15);
-            this->promptLabel->Size = System::Drawing::Size(360, 20);
+            // Set prompt label properties
             this->promptLabel->AutoSize = true;
+            this->promptLabel->Location = System::Drawing::Point(12, 12);
+            this->promptLabel->Text = prompt;
 
+            // Set input text box properties
+            this->inputTextBox->Location = System::Drawing::Point(12, 35);
+            this->inputTextBox->Size = System::Drawing::Size(360, 25);
             this->inputTextBox->Text = defaultValue;
-            this->inputTextBox->Location = System::Drawing::Point(12, 40);
-            this->inputTextBox->Size = System::Drawing::Size(360, 60);
-            this->inputTextBox->Multiline = true;
-            this->inputTextBox->ScrollBars = System::Windows::Forms::ScrollBars::Vertical;
-            this->inputTextBox->AcceptsReturn = true;
-            this->inputTextBox->AcceptsTab = true;
 
-            this->okButton->Text = L"½T©w";
-            this->okButton->Location = System::Drawing::Point(217, 110);
-            this->okButton->Size = System::Drawing::Size(75, 23);
+            // Set OK button properties
+            this->okButton->Location = System::Drawing::Point(120, 70);
+            this->okButton->Text = "ç¢ºå®š";
             this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
-            this->okButton->UseVisualStyleBackColor = true;
 
-            this->cancelButton->Text = L"¨ú®ø";
-            this->cancelButton->Location = System::Drawing::Point(297, 110);
-            this->cancelButton->Size = System::Drawing::Size(75, 23);
+            // Set Cancel button properties
+            this->cancelButton->Location = System::Drawing::Point(210, 70);
+            this->cancelButton->Text = "å–æ¶ˆ";
             this->cancelButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
-            this->cancelButton->UseVisualStyleBackColor = true;
 
+            // Add controls to form
             this->Controls->Add(this->promptLabel);
             this->Controls->Add(this->inputTextBox);
             this->Controls->Add(this->okButton);
             this->Controls->Add(this->cancelButton);
-
-            this->AcceptButton = this->okButton;
-            this->CancelButton = this->cancelButton;
-
-            this->ResumeLayout(false);
         }
     };
 
@@ -92,206 +86,96 @@ namespace WebView2CppCliBrowser {
     {
     public:
         Form1(void);
+        void InitializeAsync();
 
     protected:
         ~Form1();
 
     private:
-        // WebView ©M¤u¨ã¦C¬ÛÃö±±¨î¶µ
-        Microsoft::Web::WebView2::WinForms::WebView2^ webView;
-        System::Windows::Forms::ToolStrip^ toolStrip1;
-        System::Windows::Forms::ToolStripButton^ btnBack;
-        System::Windows::Forms::ToolStripButton^ btnForward;
-        System::Windows::Forms::ToolStripButton^ btnReload;
-        System::Windows::Forms::ToolStripButton^ btnStop;
-        System::Windows::Forms::ToolStripTextBox^ txtAddress;
-        System::Windows::Forms::ToolStripButton^ btnGo;
-
-        // ª¬ºA¦C±±¨î¶µ
-        System::Windows::Forms::StatusStrip^ statusStrip1;
-        System::Windows::Forms::ToolStripStatusLabel^ statusLabel;
-        System::Windows::Forms::ToolStripProgressBar^ progressBar;
-
         System::ComponentModel::Container^ components;
-
-        // ¿ï³æµ²ºc
         System::Windows::Forms::MenuStrip^ menuStrip1;
-
-        // File ¿ï³æ (ÂX¥R¥\¯à)
         System::Windows::Forms::ToolStripMenuItem^ fileToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ newWindowToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ printToPDFToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ getDocumentTitleToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ getUserDataFolderToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ exitToolStripMenuItem;
-
-        // Process ¿ï³æ (·s¼W)
-        System::Windows::Forms::ToolStripMenuItem^ processToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ browserProcessInfoToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ crashBrowserProcessToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ crashRenderProcessToolStripMenuItem;
-
-        // Window ¿ï³æ (·s¼W)
-        System::Windows::Forms::ToolStripMenuItem^ windowToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ closeWebViewToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ createNewWebViewToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ createNewWindowToolStripMenuItem;
-
-        // Settings ¿ï³æ (ÂX¥R)
-        System::Windows::Forms::ToolStripMenuItem^ settingsToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ userAgentToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ cookieManagerToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ viewToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ goBackToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ goForwardToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ reloadToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ stopToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ printToolStripMenuItem;
+        // System::Windows::Forms::ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem; // Removed due to compilation errors
+        // System::Windows::Forms::ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem; // Removed due to compilation errors
+        System::Windows::Forms::ToolStripMenuItem^ runJavaScriptToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ webViewDevToolsToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ clearCookiesToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ clearCacheToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ domContentLoadedToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ webMessagesToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ addHostObjectToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ webResourceRequestToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ customSchemeRegistrationToolStripMenuItem;
-
-        // View ¿ï³æ («O«ù­ì¦³)
-        System::Windows::Forms::ToolStripMenuItem^ viewToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoomToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoomInToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoomOutToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoomResetToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoom50ToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoom75ToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoom100ToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoom125ToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ zoom150ToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ backgroundColorToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ whiteBackgroundToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ blackBackgroundToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ blueBackgroundToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ transparentBackgroundToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ devToolsToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ viewSourceToolStripMenuItem;
-
-        // Script ¿ï³æ (ÂX¥R)
-        System::Windows::Forms::ToolStripMenuItem^ scriptToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ injectScriptToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ executeJavaScriptToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ postWebMessageJSONToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ postWebMessageStringToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ subscribeToDevToolsProtocolToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ callDevToolsProtocolToolStripMenuItem;
-
-        // Scenario ¿ï³æ (·s¼W)
+        System::Windows::Forms::ToolStripMenuItem^ helpToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ aboutToolStripMenuItem;
+        System::Windows::Forms::Panel^ panel1;
+        System::Windows::Forms::TextBox^ txtAddress;
+        System::Windows::Forms::Button^ btnGo;
+        System::Windows::Forms::Button^ btnForward;
+        System::Windows::Forms::Button^ btnBack;
+        System::Windows::Forms::Button^ btnStop;
+        System::Windows::Forms::Button^ btnReload;
+        Microsoft::Web::WebView2::WinForms::WebView2^ webView;
         System::Windows::Forms::ToolStripMenuItem^ scenarioToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ webViewEventMonitorToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ authenticationToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ cookieManagementToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ downloadManagementToolStripMenuItem;
-
-        // Audio ¿ï³æ (·s¼W)
         System::Windows::Forms::ToolStripMenuItem^ audioToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ toggleMuteStateToolStripMenuItem;
         System::Windows::Forms::ToolStripMenuItem^ audioStateToolStripMenuItem;
 
-        // Help ¿ï³æ (·s¼W)
-        System::Windows::Forms::ToolStripMenuItem^ helpToolStripMenuItem;
-        System::Windows::Forms::ToolStripMenuItem^ aboutToolStripMenuItem;
-
-#pragma region Windows Form Designer generated code
-        void InitializeComponent(void);
-#pragma endregion
+        // Private member functions
+        // void HandlePrintToPdfAsync(Task<bool>^ task); // Removed due to compilation errors
+        // void HandlePrintToPdfAsyncLanscape(Task<bool>^ task); // Removed due to compilation errors
+        void OnInitializationCompleted(CoreWebView2InitializationCompletedEventArgs^ e);
+        void OnDomContentLoaded(System::Object^ sender, CoreWebView2DOMContentLoadedEventArgs^ e); // Modified signature
+        void OnWebMessageReceived(System::Object^ sender, CoreWebView2WebMessageReceivedEventArgs^ e); // Modified signature
+        void OnDownloadStarting(System::Object^ sender, CoreWebView2DownloadStartingEventArgs^ e); // Modified signature
+        void OnProcessFailed(System::Object^ sender, CoreWebView2ProcessFailedEventArgs^ e); // Modified signature
+        void HandleExecuteScriptAsyncCompletion(Task<System::String^>^ task); // New method for JavaScript execution
 
     private:
-        // »²§U¤èªk
-        System::String^ ShowInputDialog(System::String^ prompt, System::String^ title, System::String^ defaultValue);
-        void SetZoomLevel(double zoomLevel);
-        void SetBackgroundColor(System::Drawing::Color color);
-        void UpdateZoomMenuItems(double currentZoom);
-        void UpdateNavButtons();
-        void OnScriptExecuted(System::Threading::Tasks::Task<System::String^>^ task);
-        void ShowScriptResult(System::String^ result);
-
-        void WebView_BasicAuthenticationRequested(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2BasicAuthenticationRequestedEventArgs^ e);
-    void OnDevToolsProtocolMethodCompleted(System::Threading::Tasks::Task<System::String^>^ task);
-    void ShowDevToolsProtocolResult(System::String^ result);
-    void OnClearCacheCompleted(System::Threading::Tasks::Task^ task);
-    void WebView_DownloadStarting(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2DownloadStartingEventArgs^ e);
-    //void WebView_DownloadStarting(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2DownloadStartingEventArgs^ e);
-    void Download_StateChanged(System::Object^ sender, System::Object^ e);
-        // WebView ªì©l¤Æ
-        void InitializeAsync();
-        void OnWebViewInitialized(System::Threading::Tasks::Task^ task);
-
-        // WebView ¨Æ¥ó³B²z
-        void WebView_CoreWebView2InitializationCompleted(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2InitializationCompletedEventArgs^ e);
-        void WebView_NavigationStarting(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2NavigationStartingEventArgs^ e);
-        void WebView_NavigationCompleted(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2NavigationCompletedEventArgs^ e);
-        void WebView_SourceChanged(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2SourceChangedEventArgs^ e);
-        void WebView_DocumentTitleChanged(System::Object^ sender, System::Object^ e);
-        void WebView_WindowCloseRequested(System::Object^ sender, System::Object^ e);
-        void WebView_NewWindowRequested(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2NewWindowRequestedEventArgs^ e);
-
-        // ¾É¯è«ö¶s¨Æ¥ó
+        // Windows Form Designer generated code
+        void InitializeComponent();
+        void WebView_CoreWebView2InitializationCompleted(System::Object^ sender, CoreWebView2InitializationCompletedEventArgs^ e);
+        void WebView_NavigationStarting(System::Object^ sender, CoreWebView2NavigationStartingEventArgs^ e);
+        void WebView_NavigationCompleted(System::Object^ sender, CoreWebView2NavigationCompletedEventArgs^ e);
+        void WebView_SourceChanged(System::Object^ sender, CoreWebView2SourceChangedEventArgs^ e);
         void btnBack_Click(System::Object^ sender, System::EventArgs^ e);
         void btnForward_Click(System::Object^ sender, System::EventArgs^ e);
         void btnReload_Click(System::Object^ sender, System::EventArgs^ e);
         void btnStop_Click(System::Object^ sender, System::EventArgs^ e);
         void btnGo_Click(System::Object^ sender, System::EventArgs^ e);
         void txtAddress_KeyDown(System::Object^ sender, System::Windows::Forms::KeyEventArgs^ e);
-
-        // File ¿ï³æ¨Æ¥ó
         void newWindowToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void printToPDFPortraitToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void printToPDFLandscapeToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void getDocumentTitleToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void getUserDataFolderToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void exitToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // Process ¿ï³æ¨Æ¥ó
-        void browserProcessInfoToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void crashBrowserProcessToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void crashRenderProcessToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // Window ¿ï³æ¨Æ¥ó
-        void closeWebViewToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void createNewWebViewToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void createNewWindowToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // View ¿ï³æ¨Æ¥ó («O«ù­ì¦³)
-        void zoomInToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void zoomOutToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void zoomResetToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void zoomLevelToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void backgroundColorToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void devToolsToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void viewSourceToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // Script ¿ï³æ¨Æ¥ó
-        void injectScriptToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void executeJavaScriptToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void postWebMessageJSONToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void postWebMessageStringToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void subscribeToDevToolsProtocolToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void callDevToolsProtocolToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // Settings ¿ï³æ¨Æ¥ó
-        void userAgentToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-        void cookieManagerToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void printToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        // void printToPDFPortraitToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e); // Removed due to compilation errors
+        // void printToPDFLandscapeToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e); // Removed due to compilation errors
+        void runJavaScriptToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void webViewDevToolsToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void clearCookiesToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void clearCacheToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void domContentLoadedToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void webMessagesToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void webResourceRequestToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void customSchemeRegistrationToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // Scenario ¿ï³æ¨Æ¥ó
         void webViewEventMonitorToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void authenticationToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void cookieManagementToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void downloadManagementToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // Audio ¿ï³æ¨Æ¥ó
         void toggleMuteStateToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
         void audioStateToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
-
-        // Help ¿ï³æ¨Æ¥ó
         void aboutToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
     };
 }
