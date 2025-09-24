@@ -1,7 +1,6 @@
 #pragma once
-#include <Windows.h>
-#include <iostream>
-#include <map>
+
+#include <msclr/marshal_cppstd.h>
 
 using namespace System;
 using namespace System::ComponentModel;
@@ -9,34 +8,84 @@ using namespace System::Collections;
 using namespace System::Windows::Forms;
 using namespace System::Data;
 using namespace System::Drawing;
+using namespace System::Threading::Tasks;
 using namespace Microsoft::Web::WebView2::Core;
 using namespace Microsoft::Web::WebView2::WinForms;
-using namespace System::Threading::Tasks;
 
 namespace WebView2CppCliBrowser {
 
-    // InputDialog 類別定義
-    public ref class InputDialog : public Form
+    // 自訂輸入對話框類
+    public ref class InputDialog : public System::Windows::Forms::Form
     {
     private:
-        TextBox^ textBox;
-        Button^ okButton;
-        Button^ cancelButton;
-        Label^ promptLabel;
+        System::Windows::Forms::Label^ promptLabel;
+        System::Windows::Forms::TextBox^ inputTextBox;
+        System::Windows::Forms::Button^ okButton;
+        System::Windows::Forms::Button^ cancelButton;
 
     public:
-        property String^ InputText
+        InputDialog(System::String^ prompt, System::String^ title, System::String^ defaultValue)
         {
-            String^ get() { return textBox->Text; }
-            void set(String^ value) { textBox->Text = value; }
+            InitializeDialog(prompt, title, defaultValue);
         }
 
-        InputDialog(String^ prompt, String^ title, String^ defaultValue);
+        property System::String^ InputText
+        {
+            System::String^ get() { return inputTextBox->Text; }
+        }
 
     private:
-        void InitializeComponents(String^ prompt, String^ title, String^ defaultValue);
-        void okButton_Click(Object^ sender, EventArgs^ e);
-        void cancelButton_Click(Object^ sender, EventArgs^ e);
+        void InitializeDialog(System::String^ prompt, System::String^ title, System::String^ defaultValue)
+        {
+            this->promptLabel = gcnew System::Windows::Forms::Label();
+            this->inputTextBox = gcnew System::Windows::Forms::TextBox();
+            this->okButton = gcnew System::Windows::Forms::Button();
+            this->cancelButton = gcnew System::Windows::Forms::Button();
+
+            this->SuspendLayout();
+
+            this->Text = title;
+            this->Size = System::Drawing::Size(400, 180);
+            this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
+            this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedDialog;
+            this->MaximizeBox = false;
+            this->MinimizeBox = false;
+
+            this->promptLabel->Text = prompt;
+            this->promptLabel->Location = System::Drawing::Point(12, 15);
+            this->promptLabel->Size = System::Drawing::Size(360, 20);
+            this->promptLabel->AutoSize = true;
+
+            this->inputTextBox->Text = defaultValue;
+            this->inputTextBox->Location = System::Drawing::Point(12, 40);
+            this->inputTextBox->Size = System::Drawing::Size(360, 60);
+            this->inputTextBox->Multiline = true;
+            this->inputTextBox->ScrollBars = System::Windows::Forms::ScrollBars::Vertical;
+            this->inputTextBox->AcceptsReturn = true;
+            this->inputTextBox->AcceptsTab = true;
+
+            this->okButton->Text = L"確定";
+            this->okButton->Location = System::Drawing::Point(217, 110);
+            this->okButton->Size = System::Drawing::Size(75, 23);
+            this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
+            this->okButton->UseVisualStyleBackColor = true;
+
+            this->cancelButton->Text = L"取消";
+            this->cancelButton->Location = System::Drawing::Point(297, 110);
+            this->cancelButton->Size = System::Drawing::Size(75, 23);
+            this->cancelButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+            this->cancelButton->UseVisualStyleBackColor = true;
+
+            this->Controls->Add(this->promptLabel);
+            this->Controls->Add(this->inputTextBox);
+            this->Controls->Add(this->okButton);
+            this->Controls->Add(this->cancelButton);
+
+            this->AcceptButton = this->okButton;
+            this->CancelButton = this->cancelButton;
+
+            this->ResumeLayout(false);
+        }
     };
 
     public ref class Form1 : public System::Windows::Forms::Form
@@ -48,180 +97,201 @@ namespace WebView2CppCliBrowser {
         ~Form1();
 
     private:
-        System::ComponentModel::Container^ components;
-
-        // WebView2 控制項
+        // WebView 和工具列相關控制項
         Microsoft::Web::WebView2::WinForms::WebView2^ webView;
-
-        // 工具列控制項
-        ToolStrip^ toolStrip1;
-        ToolStripButton^ btnBack;
-        ToolStripButton^ btnForward;
-        ToolStripButton^ btnReload;
-        ToolStripButton^ btnStop;
-        ToolStripTextBox^ txtAddress;
-        ToolStripButton^ btnGo;
+        System::Windows::Forms::ToolStrip^ toolStrip1;
+        System::Windows::Forms::ToolStripButton^ btnBack;
+        System::Windows::Forms::ToolStripButton^ btnForward;
+        System::Windows::Forms::ToolStripButton^ btnReload;
+        System::Windows::Forms::ToolStripButton^ btnStop;
+        System::Windows::Forms::ToolStripTextBox^ txtAddress;
+        System::Windows::Forms::ToolStripButton^ btnGo;
 
         // 狀態列控制項
-        StatusStrip^ statusStrip1;
-        ToolStripStatusLabel^ statusLabel;
-        ToolStripProgressBar^ progressBar;
+        System::Windows::Forms::StatusStrip^ statusStrip1;
+        System::Windows::Forms::ToolStripStatusLabel^ statusLabel;
+        System::Windows::Forms::ToolStripProgressBar^ progressBar;
 
-        // 選單控制項
-        MenuStrip^ menuStrip1;
+        System::ComponentModel::Container^ components;
 
-        // File 選單
-        ToolStripMenuItem^ fileToolStripMenuItem;
-        ToolStripMenuItem^ newWindowToolStripMenuItem;
-        ToolStripMenuItem^ printToPDFToolStripMenuItem;
-        ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;  // Portrait 子選單
-        ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem; // Landscape 子選單        
-        ToolStripMenuItem^ getDocumentTitleToolStripMenuItem;
-        ToolStripMenuItem^ getUserDataFolderToolStripMenuItem;
-        ToolStripMenuItem^ exitToolStripMenuItem;
+        // 選單結構
+        System::Windows::Forms::MenuStrip^ menuStrip1;
 
-        // Process 選單項目
-        ToolStripMenuItem^ processToolStripMenuItem;
-        ToolStripMenuItem^ browserProcessInfoToolStripMenuItem;
-        ToolStripMenuItem^ crashBrowserProcessToolStripMenuItem;
-        ToolStripMenuItem^ crashRenderProcessToolStripMenuItem;
-        ToolStripMenuItem^ performanceInfoToolStripMenuItem;
-        ToolStripMenuItem^ taskManagerToolStripMenuItem;        
+        // File 選單 (擴充功能)
+        System::Windows::Forms::ToolStripMenuItem^ fileToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ newWindowToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ printToPDFToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ getDocumentTitleToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ getUserDataFolderToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ exitToolStripMenuItem;
 
-        // Window 選單 (新增 - 如圖片中所見)
-        ToolStripMenuItem^ windowToolStripMenuItem;
+        // Process 選單 (新增)
+        System::Windows::Forms::ToolStripMenuItem^ processToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ browserProcessInfoToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ crashBrowserProcessToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ crashRenderProcessToolStripMenuItem;
 
-        // Settings 選單
-        ToolStripMenuItem^ settingsToolStripMenuItem;
-        ToolStripMenuItem^ userAgentToolStripMenuItem;
-        ToolStripMenuItem^ cookieManagerToolStripMenuItem;
-        ToolStripMenuItem^ clearCacheToolStripMenuItem;
+        // Window 選單 (新增)
+        System::Windows::Forms::ToolStripMenuItem^ windowToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ closeWebViewToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ createNewWebViewToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ createNewWindowToolStripMenuItem;
 
-        // Control 選單 (移至 Settings 下的子選單)
-        ToolStripMenuItem^ controlToolStripMenuItem;
-        ToolStripMenuItem^ acceleratorKeysToolStripMenuItem;
-        ToolStripMenuItem^ allowExternalDropToolStripMenuItem;
+        // Settings 選單 (擴充)
+        System::Windows::Forms::ToolStripMenuItem^ settingsToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ userAgentToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ cookieManagerToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ clearCacheToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ domContentLoadedToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ webMessagesToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ addHostObjectToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ webResourceRequestToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ customSchemeRegistrationToolStripMenuItem;
 
-        // View 選單
-        ToolStripMenuItem^ viewToolStripMenuItem;
-        ToolStripMenuItem^ zoomToolStripMenuItem;
-        ToolStripMenuItem^ zoomInToolStripMenuItem;
-        ToolStripMenuItem^ zoomOutToolStripMenuItem;
-        ToolStripMenuItem^ zoomResetToolStripMenuItem;
-        ToolStripMenuItem^ zoom50ToolStripMenuItem;
-        ToolStripMenuItem^ zoom75ToolStripMenuItem;
-        ToolStripMenuItem^ zoom100ToolStripMenuItem;
-        ToolStripMenuItem^ zoom125ToolStripMenuItem;
-        ToolStripMenuItem^ zoom150ToolStripMenuItem;
-        ToolStripMenuItem^ backgroundColorToolStripMenuItem;
-        ToolStripMenuItem^ whiteBackgroundToolStripMenuItem;
-        ToolStripMenuItem^ blackBackgroundToolStripMenuItem;
-        ToolStripMenuItem^ blueBackgroundToolStripMenuItem;
-        ToolStripMenuItem^ transparentBackgroundToolStripMenuItem;
-        ToolStripMenuItem^ devToolsToolStripMenuItem;
-        ToolStripMenuItem^ viewSourceToolStripMenuItem;
+        // View 選單 (保持原有)
+        System::Windows::Forms::ToolStripMenuItem^ viewToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoomToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoomInToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoomOutToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoomResetToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoom50ToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoom75ToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoom100ToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoom125ToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ zoom150ToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ backgroundColorToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ whiteBackgroundToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ blackBackgroundToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ blueBackgroundToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ transparentBackgroundToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ devToolsToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ viewSourceToolStripMenuItem;
 
-        // Script 選單
-        ToolStripMenuItem^ scriptToolStripMenuItem;
-        ToolStripMenuItem^ injectScriptToolStripMenuItem;
-        ToolStripMenuItem^ executeJavaScriptToolStripMenuItem;
-        ToolStripMenuItem^ addHostObjectToolStripMenuItem;
+        // Script 選單 (擴充)
+        System::Windows::Forms::ToolStripMenuItem^ scriptToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ injectScriptToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ executeJavaScriptToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ postWebMessageJSONToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ postWebMessageStringToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ subscribeToDevToolsProtocolToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ callDevToolsProtocolToolStripMenuItem;
 
-        // Scenario 選單 (新增 - 如圖片中所見)
-        ToolStripMenuItem^ scenarioToolStripMenuItem;
+        // Scenario 選單 (新增)
+        System::Windows::Forms::ToolStripMenuItem^ scenarioToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ webViewEventMonitorToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ authenticationToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ cookieManagementToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ downloadManagementToolStripMenuItem;
 
-        // Audio 選單 (新增 - 如圖片中所見)
-        ToolStripMenuItem^ audioToolStripMenuItem;
+        // Audio 選單 (新增)
+        System::Windows::Forms::ToolStripMenuItem^ audioToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ toggleMuteStateToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ audioStateToolStripMenuItem;
 
-        // Help 選單 (新增 - 如圖片中所見)
-        ToolStripMenuItem^ helpToolStripMenuItem;
+        // Help 選單 (新增)
+        System::Windows::Forms::ToolStripMenuItem^ helpToolStripMenuItem;
+        System::Windows::Forms::ToolStripMenuItem^ aboutToolStripMenuItem;
 
+#pragma region Windows Form Designer generated code
         void InitializeComponent(void);
-        void InitializeAsync();
+#pragma endregion
 
-        // WebView2 事件處理
-        void OnWebViewInitialized(Task^ task);
-        void UpdateNavButtons();
-        void WebView_CoreWebView2InitializationCompleted(Object^ sender, CoreWebView2InitializationCompletedEventArgs^ e);
-        void WebView_NavigationStarting(Object^ sender, CoreWebView2NavigationStartingEventArgs^ e);
-        void WebView_NavigationCompleted(Object^ sender, CoreWebView2NavigationCompletedEventArgs^ e);
-        void WebView_SourceChanged(Object^ sender, CoreWebView2SourceChangedEventArgs^ e);
-        void WebView_DocumentTitleChanged(Object^ sender, Object^ e);
-        void WebView_WindowCloseRequested(Object^ sender, Object^ e);
-        void WebView_NewWindowRequested(Object^ sender, CoreWebView2NewWindowRequestedEventArgs^ e);
-
-        // 導航按鈕事件
-        void btnBack_Click(Object^ sender, EventArgs^ e);
-        void btnForward_Click(Object^ sender, EventArgs^ e);
-        void btnReload_Click(Object^ sender, EventArgs^ e);
-        void btnStop_Click(Object^ sender, EventArgs^ e);
-        void btnGo_Click(Object^ sender, EventArgs^ e);
-        void txtAddress_KeyDown(Object^ sender, KeyEventArgs^ e);
-
-        // File 選單事件
-        void exitToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void newWindowToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        // 移除原本的 printToPDFToolStripMenuItem_Click，改用子選單
-        void printToPDFPortraitToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void printToPDFLandscapeToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-
-        // Process 選單事件
-        void browserProcessInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void crashBrowserProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void crashRenderProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void performanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void taskManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        // Process 相關輔助方法
-        void ShowProcessInfo();
-        void OnProcessInfoReceived(String^ info);
-        void WebView_ProcessFailed(Object^ sender, CoreWebView2ProcessFailedEventArgs^ e);
-        // Control 選單事件
-        void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void allowExternalDropToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-
-        // View 選單事件
-        void zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void zoomOutToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void zoomResetToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void zoomLevelToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void backgroundColorToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void devToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void viewSourceToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-
-        // Script 選單事件
-        void injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-
-        // Settings 選單事件
-        void userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void cookieManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void clearCacheToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-
+    private:
         // 輔助方法
+        System::String^ ShowInputDialog(System::String^ prompt, System::String^ title, System::String^ defaultValue);
         void SetZoomLevel(double zoomLevel);
         void SetBackgroundColor(System::Drawing::Color color);
         void UpdateZoomMenuItems(double currentZoom);
-        String^ ShowInputDialog(String^ prompt, String^ title, String^ defaultValue);
-        void OnScriptExecuted(Task<String^>^ task);
-        void ShowScriptResult(String^ result);
+        void UpdateNavButtons();
+        void OnScriptExecuted(System::Threading::Tasks::Task<System::String^>^ task);
+        void ShowScriptResult(System::String^ result);
 
-        // Print to PDF 相關方法
-        void PrintToPDFWithOrientation(bool isLandscape);
-        void OnPrintToPdfCompleted(Task<bool>^ task);
+        void WebView_BasicAuthenticationRequested(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2BasicAuthenticationRequestedEventArgs^ e);
+    void OnDevToolsProtocolMethodCompleted(System::Threading::Tasks::Task<System::String^>^ task);
+    void ShowDevToolsProtocolResult(System::String^ result);
+    void OnClearCacheCompleted(System::Threading::Tasks::Task^ task);
+    void WebView_DownloadStarting(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2DownloadStartingEventArgs^ e);
+    //void WebView_DownloadStarting(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2DownloadStartingEventArgs^ e);
+    void Download_StateChanged(System::Object^ sender, System::Object^ e);
+        // WebView 初始化
+        void InitializeAsync();
+        void OnWebViewInitialized(System::Threading::Tasks::Task^ task);
 
-        // 移除重複的 ShowPdfResult 方法，統一使用 OnPrintToPdfCompleted
+        // WebView 事件處理
+        void WebView_CoreWebView2InitializationCompleted(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2InitializationCompletedEventArgs^ e);
+        void WebView_NavigationStarting(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2NavigationStartingEventArgs^ e);
+        void WebView_NavigationCompleted(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2NavigationCompletedEventArgs^ e);
+        void WebView_SourceChanged(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2SourceChangedEventArgs^ e);
+        void WebView_DocumentTitleChanged(System::Object^ sender, System::Object^ e);
+        void WebView_WindowCloseRequested(System::Object^ sender, System::Object^ e);
+        void WebView_NewWindowRequested(System::Object^ sender, Microsoft::Web::WebView2::Core::CoreWebView2NewWindowRequestedEventArgs^ e);
 
-        // Add the ShowPdfResult declaration
-        void ShowPdfResult(System::String^ message);
+        // 導航按鈕事件
+        void btnBack_Click(System::Object^ sender, System::EventArgs^ e);
+        void btnForward_Click(System::Object^ sender, System::EventArgs^ e);
+        void btnReload_Click(System::Object^ sender, System::EventArgs^ e);
+        void btnStop_Click(System::Object^ sender, System::EventArgs^ e);
+        void btnGo_Click(System::Object^ sender, System::EventArgs^ e);
+        void txtAddress_KeyDown(System::Object^ sender, System::Windows::Forms::KeyEventArgs^ e);
 
-    public:
-        // 公共屬性和方法
-        property Microsoft::Web::WebView2::WinForms::WebView2^ WebViewControl
-        {
-            Microsoft::Web::WebView2::WinForms::WebView2^ get() { return webView; }
-        }
+        // File 選單事件
+        void newWindowToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void printToPDFPortraitToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void printToPDFLandscapeToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void getDocumentTitleToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void getUserDataFolderToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void exitToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // Process 選單事件
+        void browserProcessInfoToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void crashBrowserProcessToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void crashRenderProcessToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // Window 選單事件
+        void closeWebViewToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void createNewWebViewToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void createNewWindowToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // View 選單事件 (保持原有)
+        void zoomInToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void zoomOutToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void zoomResetToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void zoomLevelToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void backgroundColorToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void devToolsToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void viewSourceToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // Script 選單事件
+        void injectScriptToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void executeJavaScriptToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void postWebMessageJSONToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void postWebMessageStringToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void subscribeToDevToolsProtocolToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void callDevToolsProtocolToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // Settings 選單事件
+        void userAgentToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void cookieManagerToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void clearCacheToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void domContentLoadedToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void webMessagesToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void addHostObjectToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void webResourceRequestToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void customSchemeRegistrationToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // Scenario 選單事件
+        void webViewEventMonitorToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void authenticationToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void cookieManagementToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void downloadManagementToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // Audio 選單事件
+        void toggleMuteStateToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+        void audioStateToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
+
+        // Help 選單事件
+        void aboutToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e);
     };
 }
