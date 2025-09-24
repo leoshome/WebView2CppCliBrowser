@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <Windows.h>
 #include <iostream>
 #include <map>
@@ -15,7 +15,7 @@ using namespace System::Threading::Tasks;
 
 namespace WebView2CppCliBrowser {
 
-    // InputDialog Ãş§O©w¸q
+    // InputDialog é¡åˆ¥å®šç¾©
     public ref class InputDialog : public Form
     {
     private:
@@ -50,10 +50,10 @@ namespace WebView2CppCliBrowser {
     private:
         System::ComponentModel::Container^ components;
 
-        // WebView2 ±±¨î¶µ
+        // WebView2 æ§åˆ¶é …
         Microsoft::Web::WebView2::WinForms::WebView2^ webView;
 
-        // ¤u¨ã¦C±±¨î¶µ
+        // å·¥å…·åˆ—æ§åˆ¶é …
         ToolStrip^ toolStrip1;
         ToolStripButton^ btnBack;
         ToolStripButton^ btnForward;
@@ -62,42 +62,42 @@ namespace WebView2CppCliBrowser {
         ToolStripTextBox^ txtAddress;
         ToolStripButton^ btnGo;
 
-        // ª¬ºA¦C±±¨î¶µ
+        // ç‹€æ…‹åˆ—æ§åˆ¶é …
         StatusStrip^ statusStrip1;
         ToolStripStatusLabel^ statusLabel;
         ToolStripProgressBar^ progressBar;
 
-        // ¿ï³æ±±¨î¶µ
+        // é¸å–®æ§åˆ¶é …
         MenuStrip^ menuStrip1;
 
-        // File ¿ï³æ
+        // File é¸å–®
         ToolStripMenuItem^ fileToolStripMenuItem;
         ToolStripMenuItem^ newWindowToolStripMenuItem;
         ToolStripMenuItem^ printToPDFToolStripMenuItem;
-        ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;  // Portrait ¤l¿ï³æ
-        ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem; // Landscape ¤l¿ï³æ        
+        ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;  // Portrait å­é¸å–®
+        ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem; // Landscape å­é¸å–®        
         ToolStripMenuItem^ getDocumentTitleToolStripMenuItem;
         ToolStripMenuItem^ getUserDataFolderToolStripMenuItem;
         ToolStripMenuItem^ exitToolStripMenuItem;
 
-        // Process ¿ï³æ (·s¼W - ¦p¹Ï¤ù¤¤©Ò¨£)
+        // Process é¸å–® (æ–°å¢ - å¦‚åœ–ç‰‡ä¸­æ‰€è¦‹)
         ToolStripMenuItem^ processToolStripMenuItem;
 
-        // Window ¿ï³æ (·s¼W - ¦p¹Ï¤ù¤¤©Ò¨£)
+        // Window é¸å–® (æ–°å¢ - å¦‚åœ–ç‰‡ä¸­æ‰€è¦‹)
         ToolStripMenuItem^ windowToolStripMenuItem;
 
-        // Settings ¿ï³æ
+        // Settings é¸å–®
         ToolStripMenuItem^ settingsToolStripMenuItem;
         ToolStripMenuItem^ userAgentToolStripMenuItem;
         ToolStripMenuItem^ cookieManagerToolStripMenuItem;
         ToolStripMenuItem^ clearCacheToolStripMenuItem;
 
-        // Control ¿ï³æ (²¾¦Ü Settings ¤Uªº¤l¿ï³æ)
+        // Control é¸å–® (ç§»è‡³ Settings ä¸‹çš„å­é¸å–®)
         ToolStripMenuItem^ controlToolStripMenuItem;
         ToolStripMenuItem^ acceleratorKeysToolStripMenuItem;
         ToolStripMenuItem^ allowExternalDropToolStripMenuItem;
 
-        // View ¿ï³æ
+        // View é¸å–®
         ToolStripMenuItem^ viewToolStripMenuItem;
         ToolStripMenuItem^ zoomToolStripMenuItem;
         ToolStripMenuItem^ zoomInToolStripMenuItem;
@@ -116,25 +116,31 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ devToolsToolStripMenuItem;
         ToolStripMenuItem^ viewSourceToolStripMenuItem;
 
-        // Script ¿ï³æ
+        // Script é¸å–®
         ToolStripMenuItem^ scriptToolStripMenuItem;
         ToolStripMenuItem^ injectScriptToolStripMenuItem;
         ToolStripMenuItem^ executeJavaScriptToolStripMenuItem;
         ToolStripMenuItem^ addHostObjectToolStripMenuItem;
 
-        // Scenario ¿ï³æ (·s¼W - ¦p¹Ï¤ù¤¤©Ò¨£)
+        // Scenario é¸å–® (æ–°å¢ - å¦‚åœ–ç‰‡ä¸­æ‰€è¦‹)
         ToolStripMenuItem^ scenarioToolStripMenuItem;
 
-        // Audio ¿ï³æ (·s¼W - ¦p¹Ï¤ù¤¤©Ò¨£)
+        // Audio é¸å–® (æ–°å¢ - å¦‚åœ–ç‰‡ä¸­æ‰€è¦‹)
         ToolStripMenuItem^ audioToolStripMenuItem;
 
-        // Help ¿ï³æ (·s¼W - ¦p¹Ï¤ù¤¤©Ò¨£)
+        // Help é¸å–® (æ–°å¢ - å¦‚åœ–ç‰‡ä¸­æ‰€è¦‹)
         ToolStripMenuItem^ helpToolStripMenuItem;
+        ToolStripMenuItem^ aboutToolStripMenuItem;
+        ToolStripMenuItem^ openWebView2DevToolsToolStripMenuItem;
 
         void InitializeComponent(void);
         void InitializeAsync();
 
-        // WebView2 ¨Æ¥ó³B²z
+        // Help é¸å–®äº‹ä»¶
+        void aboutToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void openWebView2DevToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+
+        // WebView2 äº‹ä»¶è™•ç†
         void OnWebViewInitialized(Task^ task);
         void UpdateNavButtons();
         void WebView_CoreWebView2InitializationCompleted(Object^ sender, CoreWebView2InitializationCompletedEventArgs^ e);
@@ -145,7 +151,7 @@ namespace WebView2CppCliBrowser {
         void WebView_WindowCloseRequested(Object^ sender, Object^ e);
         void WebView_NewWindowRequested(Object^ sender, CoreWebView2NewWindowRequestedEventArgs^ e);
 
-        // ¾É¯è«ö¶s¨Æ¥ó
+        // å°èˆªæŒ‰éˆ•äº‹ä»¶
         void btnBack_Click(Object^ sender, EventArgs^ e);
         void btnForward_Click(Object^ sender, EventArgs^ e);
         void btnReload_Click(Object^ sender, EventArgs^ e);
@@ -153,20 +159,20 @@ namespace WebView2CppCliBrowser {
         void btnGo_Click(Object^ sender, EventArgs^ e);
         void txtAddress_KeyDown(Object^ sender, KeyEventArgs^ e);
 
-        // File ¿ï³æ¨Æ¥ó
+        // File é¸å–®äº‹ä»¶
         void exitToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void newWindowToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        // ²¾°£­ì¥»ªº printToPDFToolStripMenuItem_Click¡A§ï¥Î¤l¿ï³æ
+        // ç§»é™¤åŸæœ¬çš„ printToPDFToolStripMenuItem_Clickï¼Œæ”¹ç”¨å­é¸å–®
         void printToPDFPortraitToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void printToPDFLandscapeToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // Control ¿ï³æ¨Æ¥ó
+        // Control é¸å–®äº‹ä»¶
         void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void allowExternalDropToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // View ¿ï³æ¨Æ¥ó
+        // View é¸å–®äº‹ä»¶
         void zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void zoomOutToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void zoomResetToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
@@ -175,17 +181,17 @@ namespace WebView2CppCliBrowser {
         void devToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void viewSourceToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // Script ¿ï³æ¨Æ¥ó
+        // Script é¸å–®äº‹ä»¶
         void injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // Settings ¿ï³æ¨Æ¥ó
+        // Settings é¸å–®äº‹ä»¶
         void userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void cookieManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void clearCacheToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // »²§U¤èªk
+        // è¼”åŠ©æ–¹æ³•
         void SetZoomLevel(double zoomLevel);
         void SetBackgroundColor(System::Drawing::Color color);
         void UpdateZoomMenuItems(double currentZoom);
@@ -193,17 +199,17 @@ namespace WebView2CppCliBrowser {
         void OnScriptExecuted(Task<String^>^ task);
         void ShowScriptResult(String^ result);
 
-        // Print to PDF ¬ÛÃö¤èªk
+        // Print to PDF ç›¸é—œæ–¹æ³•
         void PrintToPDFWithOrientation(bool isLandscape);
         void OnPrintToPdfCompleted(Task<bool>^ task);
 
-        // ²¾°£­«½Æªº ShowPdfResult ¤èªk¡A²Î¤@¨Ï¥Î OnPrintToPdfCompleted
+        // ç§»é™¤é‡è¤‡çš„ ShowPdfResult æ–¹æ³•ï¼Œçµ±ä¸€ä½¿ç”¨ OnPrintToPdfCompleted
 
         // Add the ShowPdfResult declaration
         void ShowPdfResult(System::String^ message);
 
     public:
-        // ¤½¦@Äİ©Ê©M¤èªk
+        // å…¬å…±å±¬æ€§å’Œæ–¹æ³•
         property Microsoft::Web::WebView2::WinForms::WebView2^ WebViewControl
         {
             Microsoft::Web::WebView2::WinForms::WebView2^ get() { return webView; }

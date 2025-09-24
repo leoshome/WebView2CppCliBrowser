@@ -1,4 +1,4 @@
-#include "Form1.h"
+﻿#include "Form1.h"
 
 namespace WebView2CppCliBrowser {
 
@@ -123,6 +123,10 @@ namespace WebView2CppCliBrowser {
         this->userAgentToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::userAgentToolStripMenuItem_Click);
         this->cookieManagerToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::cookieManagerToolStripMenuItem_Click);
         this->clearCacheToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearCacheToolStripMenuItem_Click);
+
+        // Help 選單事件
+        this->aboutToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::aboutToolStripMenuItem_Click);
+        this->openWebView2DevToolsToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::openWebView2DevToolsToolStripMenuItem_Click);
     }
 
     Form1::~Form1()
@@ -161,6 +165,8 @@ namespace WebView2CppCliBrowser {
         this->scenarioToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->audioToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->helpToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->aboutToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->openWebView2DevToolsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
         // File 選單項目
         this->newWindowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -511,9 +517,22 @@ namespace WebView2CppCliBrowser {
         this->audioToolStripMenuItem->Text = L"Audio";
 
         // Help 選單
+        this->helpToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
+            this->aboutToolStripMenuItem,
+            gcnew System::Windows::Forms::ToolStripSeparator(),
+            this->openWebView2DevToolsToolStripMenuItem
+        });
         this->helpToolStripMenuItem->Name = L"helpToolStripMenuItem";
         this->helpToolStripMenuItem->Size = System::Drawing::Size(44, 20);
         this->helpToolStripMenuItem->Text = L"Help";
+
+        this->aboutToolStripMenuItem->Name = L"aboutToolStripMenuItem";
+        this->aboutToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->aboutToolStripMenuItem->Text = L"About";
+
+        this->openWebView2DevToolsToolStripMenuItem->Name = L"openWebView2DevToolsToolStripMenuItem";
+        this->openWebView2DevToolsToolStripMenuItem->Size = System::Drawing::Size(200, 22);
+        this->openWebView2DevToolsToolStripMenuItem->Text = L"Open WebView2 DevTools";
 
         // 表單設定
         this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
@@ -885,6 +904,14 @@ namespace WebView2CppCliBrowser {
         }
     }
 
+    void Form1::openWebView2DevToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            this->webView->CoreWebView2->OpenDevToolsWindow();
+        }
+    }
+
     void Form1::devToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView->CoreWebView2 != nullptr)
@@ -898,9 +925,22 @@ namespace WebView2CppCliBrowser {
         if (this->webView->CoreWebView2 != nullptr)
         {
             String^ currentUrl = this->webView->Source->AbsoluteUri;
-            String^ viewSourceUrl = "view-source:" + currentUrl;
-            this->webView->CoreWebView2->Navigate(viewSourceUrl);
+            // 這裡可以選擇在新視窗中開啟原始碼，或者顯示在訊息框中
+            // 例如：MessageBox::Show(currentUrl, "View Source", MessageBoxButtons::OK, MessageBoxIcon::Information);
+            // 或者在新視窗中導航到 view-source:URL
+            if (this->webView->CoreWebView2 != nullptr)
+            {
+                this->webView->CoreWebView2->Navigate("view-source:" + currentUrl);
+            }
         }
+    }
+
+    // Help 選單事件實現
+    void Form1::aboutToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        MessageBox::Show("WebView2 Cpp CLI Browser Sample\nVersion 1.0\n\n" +
+            "This is a sample application demonstrating the use of Microsoft Edge WebView2 in a C++/CLI Windows Forms application.",
+            "About WebView2 Cpp CLI Browser", MessageBoxButtons::OK, MessageBoxIcon::Information);
     }
 
     // Script 選單事件
@@ -1038,7 +1078,7 @@ namespace WebView2CppCliBrowser {
 
     String^ Form1::ShowInputDialog(String^ prompt, String^ title, String^ defaultValue)
     {
-        InputDialog^ dialog = gcnew InputDialog(prompt, title, defaultValue);
+        WebView2CppCliBrowser::InputDialog^ dialog = gcnew InputDialog(prompt, title, defaultValue);
         if (dialog->ShowDialog(this) == System::Windows::Forms::DialogResult::OK)
         {
             return dialog->InputText;
