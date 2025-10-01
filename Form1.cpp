@@ -123,6 +123,8 @@ namespace WebView2CppCliBrowser {
         this->userAgentToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::userAgentToolStripMenuItem_Click);
         this->cookieManagerToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::cookieManagerToolStripMenuItem_Click);
         this->clearCacheToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearCacheToolStripMenuItem_Click);
+        // View 選單事件 (在現有 View 選單事件後新增)
+        this->toggleVisibilityToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleVisibilityToolStripMenuItem_Click);
 
         // Help 選單事件
         this->aboutToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::aboutToolStripMenuItem_Click);
@@ -140,6 +142,35 @@ namespace WebView2CppCliBrowser {
         if (components)
         {
             delete components;
+        }
+    }
+    // 新增的 Settings 選單事件處理方法
+    void Form1::defaultScriptDialogsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            bool isEnabled = this->defaultScriptDialogsToolStripMenuItem->Checked;
+            this->webView->CoreWebView2->Settings->AreDefaultScriptDialogsEnabled = isEnabled;
+
+            MessageBox::Show(
+                String::Format("Default Script Dialogs {0}", isEnabled ? "Enabled" : "Disabled"),
+                "Settings Update",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Information);
+        }
+    }
+
+    void Form1::serverCertificateErrorToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            MessageBox::Show(
+                "Server Certificate Error handling demonstration.\n\n" +
+                "This would typically handle SSL certificate validation errors\n" +
+                "and allow users to proceed with invalid certificates.",
+                "Server Certificate Error",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Information);
         }
     }
 
@@ -187,10 +218,19 @@ namespace WebView2CppCliBrowser {
         this->getUserDataFolderToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->exitToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
+        // Settings 選單項目
         this->controlToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->acceleratorKeysToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->allowExternalDropToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        // 新增的設定選單項目
+        this->defaultScriptDialogsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->serverCertificateErrorToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
+        this->userAgentToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->cookieManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->clearCacheToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+
+        // View 選單項目
         this->zoomToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomInToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomOutToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -207,14 +247,13 @@ namespace WebView2CppCliBrowser {
         this->transparentBackgroundToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->devToolsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewSourceToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        // 在 View 選單項目初始化中新增
+        this->toggleVisibilityToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
+        // Script 選單項目
         this->injectScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->executeJavaScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->addHostObjectToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
-        this->userAgentToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->cookieManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->clearCacheToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
 
         this->SuspendLayout();
 
@@ -230,7 +269,7 @@ namespace WebView2CppCliBrowser {
         this->webView->ZoomFactor = 1;
 
         // 工具列設定
-        this->toolStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(6) {
+        this->toolStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(6) {
             this->btnBack, this->btnForward, this->btnReload, this->btnStop, this->txtAddress, this->btnGo
         });
         this->toolStrip1->Location = System::Drawing::Point(0, 24);
@@ -268,7 +307,7 @@ namespace WebView2CppCliBrowser {
         this->btnGo->Text = L"Go";
 
         // 狀態列設定
-        this->statusStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
+        this->statusStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(2) {
             this->statusLabel, this->progressBar
         });
         this->statusStrip1->Location = System::Drawing::Point(0, 777);
@@ -284,7 +323,7 @@ namespace WebView2CppCliBrowser {
         this->progressBar->Size = System::Drawing::Size(200, 17);
 
         // 主選單設定
-        this->menuStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(9) {
+        this->menuStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(9) {
             this->fileToolStripMenuItem, this->processToolStripMenuItem, this->windowToolStripMenuItem,
                 this->settingsToolStripMenuItem, this->viewToolStripMenuItem, this->scriptToolStripMenuItem,
                 this->scenarioToolStripMenuItem, this->audioToolStripMenuItem, this->helpToolStripMenuItem
@@ -295,8 +334,8 @@ namespace WebView2CppCliBrowser {
         this->menuStrip1->TabIndex = 2;
 
         // File 選單
-        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
-                this->printToPDFToolStripMenuItem,
+        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
+            this->printToPDFToolStripMenuItem,
                 this->getDocumentTitleToolStripMenuItem,
                 this->getUserDataFolderToolStripMenuItem,
                 gcnew System::Windows::Forms::ToolStripSeparator(),
@@ -306,12 +345,8 @@ namespace WebView2CppCliBrowser {
         this->fileToolStripMenuItem->Size = System::Drawing::Size(37, 20);
         this->fileToolStripMenuItem->Text = L"File";
 
-        this->newWindowToolStripMenuItem->Name = L"newWindowToolStripMenuItem";
-        this->newWindowToolStripMenuItem->Size = System::Drawing::Size(200, 22);
-        this->newWindowToolStripMenuItem->Text = L"New Window";
-
         // Print to PDF 主選單項目 - 含子選單
-        this->printToPDFToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
+        this->printToPDFToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(2) {
             this->printToPDFPortraitToolStripMenuItem, this->printToPDFLandscapeToolStripMenuItem
         });
         this->printToPDFToolStripMenuItem->Name = L"printToPDFToolStripMenuItem";
@@ -323,7 +358,7 @@ namespace WebView2CppCliBrowser {
         this->printToPDFPortraitToolStripMenuItem->Size = System::Drawing::Size(130, 22);
         this->printToPDFPortraitToolStripMenuItem->Text = L"Portrait";
 
-        // Landscape 子選單項目  
+        // Landscape 子選單項目
         this->printToPDFLandscapeToolStripMenuItem->Name = L"printToPDFLandscapeToolStripMenuItem";
         this->printToPDFLandscapeToolStripMenuItem->Size = System::Drawing::Size(130, 22);
         this->printToPDFLandscapeToolStripMenuItem->Text = L"Landscape";
@@ -341,11 +376,11 @@ namespace WebView2CppCliBrowser {
         this->exitToolStripMenuItem->Text = L"Exit";
 
         // Process 選單
-        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
+        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(4) {
             this->showBrowserProcessInfoToolStripMenuItem,
-            this->crashBrowserProcessToolStripMenuItem,
-            this->crashRendererProcessToolStripMenuItem,
-            this->showPerformanceInfoToolStripMenuItem
+                this->crashBrowserProcessToolStripMenuItem,
+                this->crashRendererProcessToolStripMenuItem,
+                this->showPerformanceInfoToolStripMenuItem
         });
         this->processToolStripMenuItem->Name = L"processToolStripMenuItem";
         this->processToolStripMenuItem->Size = System::Drawing::Size(59, 20);
@@ -354,22 +389,18 @@ namespace WebView2CppCliBrowser {
         this->showBrowserProcessInfoToolStripMenuItem->Name = L"showBrowserProcessInfoToolStripMenuItem";
         this->showBrowserProcessInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->showBrowserProcessInfoToolStripMenuItem->Text = L"Show Browser Process Info";
-        this->showBrowserProcessInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showBrowserProcessInfoToolStripMenuItem_Click);
 
         this->crashBrowserProcessToolStripMenuItem->Name = L"crashBrowserProcessToolStripMenuItem";
         this->crashBrowserProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->crashBrowserProcessToolStripMenuItem->Text = L"Crash Browser Process";
-        this->crashBrowserProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashBrowserProcessToolStripMenuItem_Click);
 
         this->crashRendererProcessToolStripMenuItem->Name = L"crashRendererProcessToolStripMenuItem";
         this->crashRendererProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->crashRendererProcessToolStripMenuItem->Text = L"Crash Renderer Process";
-        this->crashRendererProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashRendererProcessToolStripMenuItem_Click);
 
         this->showPerformanceInfoToolStripMenuItem->Name = L"showPerformanceInfoToolStripMenuItem";
         this->showPerformanceInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->showPerformanceInfoToolStripMenuItem->Text = L"Show Performance Info";
-        this->showPerformanceInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showPerformanceInfoToolStripMenuItem_Click);
 
         // Window 選單
         this->windowToolStripMenuItem->Name = L"windowToolStripMenuItem";
@@ -377,7 +408,7 @@ namespace WebView2CppCliBrowser {
         this->windowToolStripMenuItem->Text = L"Window";
 
         // Settings 選單
-        this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
+        this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
             this->controlToolStripMenuItem, this->userAgentToolStripMenuItem,
                 this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem,
                 gcnew System::Windows::Forms::ToolStripSeparator()
@@ -386,9 +417,13 @@ namespace WebView2CppCliBrowser {
         this->settingsToolStripMenuItem->Size = System::Drawing::Size(61, 20);
         this->settingsToolStripMenuItem->Text = L"Settings";
 
-        // Control 子選單
-        this->controlToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
-            this->acceleratorKeysToolStripMenuItem, this->allowExternalDropToolStripMenuItem
+        // Control 子選單 - 新增項目
+        this->controlToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
+            this->acceleratorKeysToolStripMenuItem,
+                this->allowExternalDropToolStripMenuItem,
+                this->defaultScriptDialogsToolStripMenuItem,
+                gcnew System::Windows::Forms::ToolStripSeparator(),
+                this->serverCertificateErrorToolStripMenuItem
         });
         this->controlToolStripMenuItem->Name = L"controlToolStripMenuItem";
         this->controlToolStripMenuItem->Size = System::Drawing::Size(180, 22);
@@ -406,6 +441,17 @@ namespace WebView2CppCliBrowser {
         this->allowExternalDropToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->allowExternalDropToolStripMenuItem->Text = L"Allow External Drop";
 
+        // 新增的選單項目設定
+        this->defaultScriptDialogsToolStripMenuItem->CheckOnClick = true;
+        this->defaultScriptDialogsToolStripMenuItem->Checked = true;
+        this->defaultScriptDialogsToolStripMenuItem->Name = L"defaultScriptDialogsToolStripMenuItem";
+        this->defaultScriptDialogsToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->defaultScriptDialogsToolStripMenuItem->Text = L"Default Script Dialogs";
+
+        this->serverCertificateErrorToolStripMenuItem->Name = L"serverCertificateErrorToolStripMenuItem";
+        this->serverCertificateErrorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->serverCertificateErrorToolStripMenuItem->Text = L"Server Certificate Error";
+
         this->userAgentToolStripMenuItem->Name = L"userAgentToolStripMenuItem";
         this->userAgentToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->userAgentToolStripMenuItem->Text = L"User Agent";
@@ -419,16 +465,20 @@ namespace WebView2CppCliBrowser {
         this->clearCacheToolStripMenuItem->Text = L"Clear Cache";
 
         // View 選單
-        this->viewToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
-            this->zoomToolStripMenuItem, this->backgroundColorToolStripMenuItem,
-                this->devToolsToolStripMenuItem, this->viewSourceToolStripMenuItem
+// View 選單設定 (更新 DropDownItems)
+        this->viewToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
+            this->toggleVisibilityToolStripMenuItem,  // 新增項目
+            this->zoomToolStripMenuItem,
+            this->backgroundColorToolStripMenuItem,
+            this->devToolsToolStripMenuItem,
+            this->viewSourceToolStripMenuItem
         });
         this->viewToolStripMenuItem->Name = L"viewToolStripMenuItem";
         this->viewToolStripMenuItem->Size = System::Drawing::Size(44, 20);
         this->viewToolStripMenuItem->Text = L"View";
 
         // Zoom 子選單
-        this->zoomToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  > {
+        this->zoomToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(9) {
             this->zoomInToolStripMenuItem, this->zoomOutToolStripMenuItem, this->zoomResetToolStripMenuItem,
                 gcnew System::Windows::Forms::ToolStripSeparator(),
                 this->zoom50ToolStripMenuItem, this->zoom75ToolStripMenuItem,
@@ -514,13 +564,20 @@ namespace WebView2CppCliBrowser {
         this->devToolsToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->devToolsToolStripMenuItem->Text = L"Developer Tools";
 
+        // Toggle Visibility 選單項目設定
+        this->toggleVisibilityToolStripMenuItem->CheckOnClick = true;
+        this->toggleVisibilityToolStripMenuItem->Checked = true;  // 預設為可見
+        this->toggleVisibilityToolStripMenuItem->Name = L"toggleVisibilityToolStripMenuItem";
+        this->toggleVisibilityToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->toggleVisibilityToolStripMenuItem->Text = L"Toggle Visibility";
+
         this->viewSourceToolStripMenuItem->Name = L"viewSourceToolStripMenuItem";
         this->viewSourceToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::U);
         this->viewSourceToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->viewSourceToolStripMenuItem->Text = L"View Source";
 
         // Script 選單
-        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
+        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(3) {
             this->injectScriptToolStripMenuItem, this->executeJavaScriptToolStripMenuItem, this->addHostObjectToolStripMenuItem
         });
         this->scriptToolStripMenuItem->Name = L"scriptToolStripMenuItem";
@@ -1147,6 +1204,24 @@ namespace WebView2CppCliBrowser {
                 this->webView->CoreWebView2->Profile->ClearBrowsingDataAsync(kinds);
                 MessageBox::Show("Browsing data cleared successfully", "Information",
                     MessageBoxButtons::OK, MessageBoxIcon::Information);
+            }
+        }
+    }
+
+    // Toggle Visibility 功能實作
+    void Form1::toggleVisibilityToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView != nullptr)
+        {
+            bool isVisible = this->toggleVisibilityToolStripMenuItem->Checked;
+
+            // 控制 WebView2 的可見性
+            this->webView->Visible = isVisible;
+
+            // 更新狀態列訊息
+            if (this->statusLabel != nullptr)
+            {
+                this->statusLabel->Text = String::Format("WebView2 {0}", isVisible ? "Visible" : "Hidden");
             }
         }
     }

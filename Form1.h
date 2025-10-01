@@ -74,20 +74,20 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ fileToolStripMenuItem;
         ToolStripMenuItem^ newWindowToolStripMenuItem;
         ToolStripMenuItem^ printToPDFToolStripMenuItem;
-        ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;  // Portrait 子選單
-        ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem; // Landscape 子選單        
+        ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;
+        ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem;
         ToolStripMenuItem^ getDocumentTitleToolStripMenuItem;
         ToolStripMenuItem^ getUserDataFolderToolStripMenuItem;
         ToolStripMenuItem^ exitToolStripMenuItem;
 
-        // Process 選單 (新增 - 如圖片中所見)
+        // Process 選單
         ToolStripMenuItem^ processToolStripMenuItem;
         ToolStripMenuItem^ showBrowserProcessInfoToolStripMenuItem;
         ToolStripMenuItem^ crashBrowserProcessToolStripMenuItem;
         ToolStripMenuItem^ crashRendererProcessToolStripMenuItem;
         ToolStripMenuItem^ showPerformanceInfoToolStripMenuItem;
 
-        // Window 選單 (新增 - 如圖片中所見)
+        // Window 選單
         ToolStripMenuItem^ windowToolStripMenuItem;
 
         // Settings 選單
@@ -95,11 +95,13 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ userAgentToolStripMenuItem;
         ToolStripMenuItem^ cookieManagerToolStripMenuItem;
         ToolStripMenuItem^ clearCacheToolStripMenuItem;
+        ToolStripMenuItem^ toggleVisibilityToolStripMenuItem;
 
-        // Control 選單 (移至 Settings 下的子選單)
         ToolStripMenuItem^ controlToolStripMenuItem;
         ToolStripMenuItem^ acceleratorKeysToolStripMenuItem;
         ToolStripMenuItem^ allowExternalDropToolStripMenuItem;
+        ToolStripMenuItem^ defaultScriptDialogsToolStripMenuItem;
+        ToolStripMenuItem^ serverCertificateErrorToolStripMenuItem;
 
         // View 選單
         ToolStripMenuItem^ viewToolStripMenuItem;
@@ -126,13 +128,13 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ executeJavaScriptToolStripMenuItem;
         ToolStripMenuItem^ addHostObjectToolStripMenuItem;
 
-        // Scenario 選單 (新增 - 如圖片中所見)
+        // Scenario 選單
         ToolStripMenuItem^ scenarioToolStripMenuItem;
 
-        // Audio 選單 (新增 - 如圖片中所見)
+        // Audio 選單
         ToolStripMenuItem^ audioToolStripMenuItem;
 
-        // Help 選單 (新增 - 如圖片中所見)
+        // Help 選單
         ToolStripMenuItem^ helpToolStripMenuItem;
         ToolStripMenuItem^ aboutToolStripMenuItem;
         ToolStripMenuItem^ openWebView2DevToolsToolStripMenuItem;
@@ -140,11 +142,9 @@ namespace WebView2CppCliBrowser {
         void InitializeComponent(void);
         void InitializeAsync();
 
-        // Help 選單事件
+        // 選單和按鈕事件
         void aboutToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void openWebView2DevToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-
-        // WebView2 事件處理
         void OnWebViewInitialized(Task^ task);
         void UpdateNavButtons();
         void WebView_CoreWebView2InitializationCompleted(Object^ sender, CoreWebView2InitializationCompletedEventArgs^ e);
@@ -155,7 +155,6 @@ namespace WebView2CppCliBrowser {
         void WebView_WindowCloseRequested(Object^ sender, Object^ e);
         void WebView_NewWindowRequested(Object^ sender, CoreWebView2NewWindowRequestedEventArgs^ e);
 
-        // 導航按鈕事件
         void btnBack_Click(Object^ sender, EventArgs^ e);
         void btnForward_Click(Object^ sender, EventArgs^ e);
         void btnReload_Click(Object^ sender, EventArgs^ e);
@@ -163,26 +162,23 @@ namespace WebView2CppCliBrowser {
         void btnGo_Click(Object^ sender, EventArgs^ e);
         void txtAddress_KeyDown(Object^ sender, KeyEventArgs^ e);
 
-        // File 選單事件
         void exitToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void newWindowToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        // 移除原本的 printToPDFToolStripMenuItem_Click，改用子選單
         void printToPDFPortraitToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void printToPDFLandscapeToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // Process 選單事件
         void showBrowserProcessInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void crashBrowserProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void crashRendererProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void showPerformanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // Control 選單事件
         void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void allowExternalDropToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void defaultScriptDialogsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void serverCertificateErrorToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // View 選單事件
         void zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void zoomOutToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void zoomResetToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
@@ -191,17 +187,14 @@ namespace WebView2CppCliBrowser {
         void devToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void viewSourceToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // Script 選單事件
         void injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // Settings 選單事件
         void userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void cookieManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void clearCacheToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        // 輔助方法
         void SetZoomLevel(double zoomLevel);
         void SetBackgroundColor(System::Drawing::Color color);
         void UpdateZoomMenuItems(double currentZoom);
@@ -209,17 +202,14 @@ namespace WebView2CppCliBrowser {
         void OnScriptExecuted(Task<String^>^ task);
         void ShowScriptResult(String^ result);
 
-        // Print to PDF 相關方法
         void PrintToPDFWithOrientation(bool isLandscape);
         void OnPrintToPdfCompleted(Task<bool>^ task);
-
-        // 移除重複的 ShowPdfResult 方法，統一使用 OnPrintToPdfCompleted
-
-        // Add the ShowPdfResult declaration
         void ShowPdfResult(System::String^ message);
 
+        // View 選單事件 (在現有事件後新增)
+        void toggleVisibilityToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+
     public:
-        // 公共屬性和方法
         property Microsoft::Web::WebView2::WinForms::WebView2^ WebViewControl
         {
             Microsoft::Web::WebView2::WinForms::WebView2^ get() { return webView; }
