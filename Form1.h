@@ -37,6 +37,17 @@ namespace WebView2CppCliBrowser {
         void InitializeComponents(String^ prompt, String^ title, String^ defaultValue);
         void okButton_Click(Object^ sender, EventArgs^ e);
         void cancelButton_Click(Object^ sender, EventArgs^ e);
+    private: System::Void InitializeComponent() {
+        this->SuspendLayout();
+        // 
+        // InputDialog
+        // 
+        this->ClientSize = System::Drawing::Size(282, 253);
+        this->Font = (gcnew System::Drawing::Font(L"新細明體", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
+            static_cast<System::Byte>(136)));
+        this->Name = L"InputDialog";
+        this->ResumeLayout(false);
+    }
     };
 
     public ref class Form1 : public System::Windows::Forms::Form

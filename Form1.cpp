@@ -188,11 +188,7 @@ namespace WebView2CppCliBrowser {
         this->statusStrip1 = (gcnew System::Windows::Forms::StatusStrip());
         this->statusLabel = (gcnew System::Windows::Forms::ToolStripStatusLabel());
         this->progressBar = (gcnew System::Windows::Forms::ToolStripProgressBar());
-
-        // 選單結構
         this->menuStrip1 = (gcnew System::Windows::Forms::MenuStrip());
-
-        // 主選單項目
         this->fileToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->processToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->showBrowserProcessInfoToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -208,8 +204,6 @@ namespace WebView2CppCliBrowser {
         this->helpToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->aboutToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->openWebView2DevToolsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
-        // File 選單項目
         this->newWindowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->printToPDFToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->printToPDFPortraitToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -217,20 +211,14 @@ namespace WebView2CppCliBrowser {
         this->getDocumentTitleToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->getUserDataFolderToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->exitToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
-        // Settings 選單項目
         this->controlToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->acceleratorKeysToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->allowExternalDropToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        // 新增的設定選單項目
         this->defaultScriptDialogsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->serverCertificateErrorToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
         this->userAgentToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->cookieManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->clearCacheToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
-        // View 選單項目
         this->zoomToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomInToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomOutToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -247,17 +235,11 @@ namespace WebView2CppCliBrowser {
         this->transparentBackgroundToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->devToolsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewSourceToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        // 在 View 選單項目初始化中新增
         this->toggleVisibilityToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
-        // Script 選單項目
         this->injectScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->executeJavaScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->addHostObjectToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
         this->SuspendLayout();
-
-        // WebView 設定
         this->webView->AllowExternalDrop = true;
         this->webView->CreationProperties = nullptr;
         this->webView->DefaultBackgroundColor = System::Drawing::Color::White;
@@ -267,364 +249,269 @@ namespace WebView2CppCliBrowser {
         this->webView->Size = System::Drawing::Size(1000, 728);
         this->webView->TabIndex = 0;
         this->webView->ZoomFactor = 1;
-
-        // 工具列設定
-        this->toolStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(6) {
-            this->btnBack, this->btnForward, this->btnReload, this->btnStop, this->txtAddress, this->btnGo
+        this->toolStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(6) {
+            this->btnBack, this->btnForward,
+                this->btnReload, this->btnStop, this->txtAddress, this->btnGo
         });
         this->toolStrip1->Location = System::Drawing::Point(0, 24);
         this->toolStrip1->Name = L"toolStrip1";
-        this->toolStrip1->Size = System::Drawing::Size(1000, 25);
+        this->toolStrip1->Size = System::Drawing::Size(1000, 125);
         this->toolStrip1->TabIndex = 1;
-
-        // 導航按鈕設定
         this->btnBack->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnBack->Name = L"btnBack";
         this->btnBack->Size = System::Drawing::Size(35, 22);
         this->btnBack->Text = L"Back";
-
         this->btnForward->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnForward->Name = L"btnForward";
         this->btnForward->Size = System::Drawing::Size(35, 22);
         this->btnForward->Text = L"Forward";
-
         this->btnReload->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnReload->Name = L"btnReload";
         this->btnReload->Size = System::Drawing::Size(50, 22);
         this->btnReload->Text = L"Reload";
-
         this->btnStop->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnStop->Name = L"btnStop";
         this->btnStop->Size = System::Drawing::Size(35, 22);
         this->btnStop->Text = L"Cancel";
-
         this->txtAddress->Name = L"txtAddress";
         this->txtAddress->Size = System::Drawing::Size(500, 25);
-
         this->btnGo->DisplayStyle = System::Windows::Forms::ToolStripItemDisplayStyle::Text;
         this->btnGo->Name = L"btnGo";
         this->btnGo->Size = System::Drawing::Size(35, 22);
         this->btnGo->Text = L"Go";
-
-        // 狀態列設定
-        this->statusStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(2) {
-            this->statusLabel, this->progressBar
-        });
+        this->statusStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) { this->statusLabel, this->progressBar });
         this->statusStrip1->Location = System::Drawing::Point(0, 777);
         this->statusStrip1->Name = L"statusStrip1";
         this->statusStrip1->Size = System::Drawing::Size(1000, 23);
         this->statusStrip1->TabIndex = 3;
-
         this->statusLabel->Name = L"statusLabel";
         this->statusLabel->Size = System::Drawing::Size(43, 18);
         this->statusLabel->Text = L"Ready";
-
         this->progressBar->Name = L"progressBar";
         this->progressBar->Size = System::Drawing::Size(200, 17);
-
-        // 主選單設定
-        this->menuStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(9) {
-            this->fileToolStripMenuItem, this->processToolStripMenuItem, this->windowToolStripMenuItem,
-                this->settingsToolStripMenuItem, this->viewToolStripMenuItem, this->scriptToolStripMenuItem,
-                this->scenarioToolStripMenuItem, this->audioToolStripMenuItem, this->helpToolStripMenuItem
+        this->menuStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(9) {
+            this->fileToolStripMenuItem,
+                this->processToolStripMenuItem, this->windowToolStripMenuItem, this->settingsToolStripMenuItem, this->viewToolStripMenuItem,
+                this->scriptToolStripMenuItem, this->scenarioToolStripMenuItem, this->audioToolStripMenuItem, this->helpToolStripMenuItem
         });
         this->menuStrip1->Location = System::Drawing::Point(0, 0);
         this->menuStrip1->Name = L"menuStrip1";
         this->menuStrip1->Size = System::Drawing::Size(1000, 24);
         this->menuStrip1->TabIndex = 2;
-
-        // File 選單
-        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
+        this->fileToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->printToPDFToolStripMenuItem,
-                this->getDocumentTitleToolStripMenuItem,
-                this->getUserDataFolderToolStripMenuItem,
-                gcnew System::Windows::Forms::ToolStripSeparator(),
+                this->getDocumentTitleToolStripMenuItem, this->getUserDataFolderToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator()),
                 this->exitToolStripMenuItem
         });
         this->fileToolStripMenuItem->Name = L"fileToolStripMenuItem";
         this->fileToolStripMenuItem->Size = System::Drawing::Size(37, 20);
         this->fileToolStripMenuItem->Text = L"File";
-
-        // Print to PDF 主選單項目 - 含子選單
-        this->printToPDFToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(2) {
-            this->printToPDFPortraitToolStripMenuItem, this->printToPDFLandscapeToolStripMenuItem
+        this->printToPDFToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
+            this->printToPDFPortraitToolStripMenuItem,
+                this->printToPDFLandscapeToolStripMenuItem
         });
         this->printToPDFToolStripMenuItem->Name = L"printToPDFToolStripMenuItem";
         this->printToPDFToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->printToPDFToolStripMenuItem->Text = L"Print to PDF";
-
-        // Portrait 子選單項目
         this->printToPDFPortraitToolStripMenuItem->Name = L"printToPDFPortraitToolStripMenuItem";
         this->printToPDFPortraitToolStripMenuItem->Size = System::Drawing::Size(130, 22);
         this->printToPDFPortraitToolStripMenuItem->Text = L"Portrait";
-
-        // Landscape 子選單項目
         this->printToPDFLandscapeToolStripMenuItem->Name = L"printToPDFLandscapeToolStripMenuItem";
         this->printToPDFLandscapeToolStripMenuItem->Size = System::Drawing::Size(130, 22);
         this->printToPDFLandscapeToolStripMenuItem->Text = L"Landscape";
-
         this->getDocumentTitleToolStripMenuItem->Name = L"getDocumentTitleToolStripMenuItem";
         this->getDocumentTitleToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->getDocumentTitleToolStripMenuItem->Text = L"Get Document Title";
-
         this->getUserDataFolderToolStripMenuItem->Name = L"getUserDataFolderToolStripMenuItem";
         this->getUserDataFolderToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->getUserDataFolderToolStripMenuItem->Text = L"Get User Data Folder";
-
         this->exitToolStripMenuItem->Name = L"exitToolStripMenuItem";
         this->exitToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->exitToolStripMenuItem->Text = L"Exit";
-
-        // Process 選單
-        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(4) {
+        this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
             this->showBrowserProcessInfoToolStripMenuItem,
-                this->crashBrowserProcessToolStripMenuItem,
-                this->crashRendererProcessToolStripMenuItem,
-                this->showPerformanceInfoToolStripMenuItem
+                this->crashBrowserProcessToolStripMenuItem, this->crashRendererProcessToolStripMenuItem, this->showPerformanceInfoToolStripMenuItem
         });
         this->processToolStripMenuItem->Name = L"processToolStripMenuItem";
         this->processToolStripMenuItem->Size = System::Drawing::Size(59, 20);
         this->processToolStripMenuItem->Text = L"Process";
-
         this->showBrowserProcessInfoToolStripMenuItem->Name = L"showBrowserProcessInfoToolStripMenuItem";
         this->showBrowserProcessInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->showBrowserProcessInfoToolStripMenuItem->Text = L"Show Browser Process Info";
-
         this->crashBrowserProcessToolStripMenuItem->Name = L"crashBrowserProcessToolStripMenuItem";
         this->crashBrowserProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->crashBrowserProcessToolStripMenuItem->Text = L"Crash Browser Process";
-
         this->crashRendererProcessToolStripMenuItem->Name = L"crashRendererProcessToolStripMenuItem";
         this->crashRendererProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->crashRendererProcessToolStripMenuItem->Text = L"Crash Renderer Process";
-
         this->showPerformanceInfoToolStripMenuItem->Name = L"showPerformanceInfoToolStripMenuItem";
         this->showPerformanceInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->showPerformanceInfoToolStripMenuItem->Text = L"Show Performance Info";
-
-        // Window 選單
         this->windowToolStripMenuItem->Name = L"windowToolStripMenuItem";
         this->windowToolStripMenuItem->Size = System::Drawing::Size(63, 20);
         this->windowToolStripMenuItem->Text = L"Window";
-
-        // Settings 選單
-        this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
-            this->controlToolStripMenuItem, this->userAgentToolStripMenuItem,
-                this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem,
-                gcnew System::Windows::Forms::ToolStripSeparator()
+        this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
+            this->controlToolStripMenuItem,
+                this->userAgentToolStripMenuItem, this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator())
         });
         this->settingsToolStripMenuItem->Name = L"settingsToolStripMenuItem";
         this->settingsToolStripMenuItem->Size = System::Drawing::Size(61, 20);
         this->settingsToolStripMenuItem->Text = L"Settings";
-
-        // Control 子選單 - 新增項目
-        this->controlToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
+        this->controlToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->acceleratorKeysToolStripMenuItem,
-                this->allowExternalDropToolStripMenuItem,
-                this->defaultScriptDialogsToolStripMenuItem,
-                gcnew System::Windows::Forms::ToolStripSeparator(),
+                this->allowExternalDropToolStripMenuItem, this->defaultScriptDialogsToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator()),
                 this->serverCertificateErrorToolStripMenuItem
         });
         this->controlToolStripMenuItem->Name = L"controlToolStripMenuItem";
         this->controlToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->controlToolStripMenuItem->Text = L"Control";
-
         this->acceleratorKeysToolStripMenuItem->CheckOnClick = true;
         this->acceleratorKeysToolStripMenuItem->Checked = true;
         this->acceleratorKeysToolStripMenuItem->Name = L"acceleratorKeysToolStripMenuItem";
         this->acceleratorKeysToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->acceleratorKeysToolStripMenuItem->Text = L"Accelerator Keys";
-
         this->allowExternalDropToolStripMenuItem->CheckOnClick = true;
         this->allowExternalDropToolStripMenuItem->Checked = true;
         this->allowExternalDropToolStripMenuItem->Name = L"allowExternalDropToolStripMenuItem";
         this->allowExternalDropToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->allowExternalDropToolStripMenuItem->Text = L"Allow External Drop";
-
-        // 新增的選單項目設定
         this->defaultScriptDialogsToolStripMenuItem->CheckOnClick = true;
         this->defaultScriptDialogsToolStripMenuItem->Checked = true;
         this->defaultScriptDialogsToolStripMenuItem->Name = L"defaultScriptDialogsToolStripMenuItem";
         this->defaultScriptDialogsToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->defaultScriptDialogsToolStripMenuItem->Text = L"Default Script Dialogs";
-
         this->serverCertificateErrorToolStripMenuItem->Name = L"serverCertificateErrorToolStripMenuItem";
         this->serverCertificateErrorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->serverCertificateErrorToolStripMenuItem->Text = L"Server Certificate Error";
-
         this->userAgentToolStripMenuItem->Name = L"userAgentToolStripMenuItem";
         this->userAgentToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->userAgentToolStripMenuItem->Text = L"User Agent";
-
         this->cookieManagerToolStripMenuItem->Name = L"cookieManagerToolStripMenuItem";
         this->cookieManagerToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->cookieManagerToolStripMenuItem->Text = L"Cookie Manager";
-
         this->clearCacheToolStripMenuItem->Name = L"clearCacheToolStripMenuItem";
         this->clearCacheToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->clearCacheToolStripMenuItem->Text = L"Clear Cache";
-
-        // View 選單
-// View 選單設定 (更新 DropDownItems)
-        this->viewToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(5) {
-            this->toggleVisibilityToolStripMenuItem,  // 新增項目
-            this->zoomToolStripMenuItem,
-            this->backgroundColorToolStripMenuItem,
-            this->devToolsToolStripMenuItem,
-            this->viewSourceToolStripMenuItem
+        this->viewToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
+            this->toggleVisibilityToolStripMenuItem,
+                this->zoomToolStripMenuItem, this->backgroundColorToolStripMenuItem, this->devToolsToolStripMenuItem, this->viewSourceToolStripMenuItem
         });
         this->viewToolStripMenuItem->Name = L"viewToolStripMenuItem";
         this->viewToolStripMenuItem->Size = System::Drawing::Size(44, 20);
         this->viewToolStripMenuItem->Text = L"View";
-
-        // Zoom 子選單
-        this->zoomToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(9) {
-            this->zoomInToolStripMenuItem, this->zoomOutToolStripMenuItem, this->zoomResetToolStripMenuItem,
-                gcnew System::Windows::Forms::ToolStripSeparator(),
-                this->zoom50ToolStripMenuItem, this->zoom75ToolStripMenuItem,
-                this->zoom100ToolStripMenuItem, this->zoom125ToolStripMenuItem, this->zoom150ToolStripMenuItem
+        this->zoomToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(9) {
+            this->zoomInToolStripMenuItem,
+                this->zoomOutToolStripMenuItem, this->zoomResetToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator()), this->zoom50ToolStripMenuItem,
+                this->zoom75ToolStripMenuItem, this->zoom100ToolStripMenuItem, this->zoom125ToolStripMenuItem, this->zoom150ToolStripMenuItem
         });
         this->zoomToolStripMenuItem->Name = L"zoomToolStripMenuItem";
         this->zoomToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoomToolStripMenuItem->Text = L"Zoom";
-
         this->zoomInToolStripMenuItem->Name = L"zoomInToolStripMenuItem";
-        this->zoomInToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::Oemplus);
+        this->zoomInToolStripMenuItem->ShortcutKeys = static_cast<System::Windows::Forms::Keys>((System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::Oemplus));
         this->zoomInToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoomInToolStripMenuItem->Text = L"Zoom In";
-
         this->zoomOutToolStripMenuItem->Name = L"zoomOutToolStripMenuItem";
-        this->zoomOutToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::OemMinus);
+        this->zoomOutToolStripMenuItem->ShortcutKeys = static_cast<System::Windows::Forms::Keys>((System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::OemMinus));
         this->zoomOutToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoomOutToolStripMenuItem->Text = L"Zoom Out";
-
         this->zoomResetToolStripMenuItem->Name = L"zoomResetToolStripMenuItem";
-        this->zoomResetToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::D0);
+        this->zoomResetToolStripMenuItem->ShortcutKeys = static_cast<System::Windows::Forms::Keys>((System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::D0));
         this->zoomResetToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoomResetToolStripMenuItem->Text = L"Reset";
-
         this->zoom50ToolStripMenuItem->Name = L"zoom50ToolStripMenuItem";
         this->zoom50ToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoom50ToolStripMenuItem->Text = L"50%";
         this->zoom50ToolStripMenuItem->Tag = 0.5;
-
         this->zoom75ToolStripMenuItem->Name = L"zoom75ToolStripMenuItem";
         this->zoom75ToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoom75ToolStripMenuItem->Text = L"75%";
         this->zoom75ToolStripMenuItem->Tag = 0.75;
-
         this->zoom100ToolStripMenuItem->Checked = true;
         this->zoom100ToolStripMenuItem->Name = L"zoom100ToolStripMenuItem";
         this->zoom100ToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoom100ToolStripMenuItem->Text = L"100%";
-        this->zoom100ToolStripMenuItem->Tag = 1.0;
-
+        this->zoom100ToolStripMenuItem->Tag = 1;
         this->zoom125ToolStripMenuItem->Name = L"zoom125ToolStripMenuItem";
         this->zoom125ToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoom125ToolStripMenuItem->Text = L"125%";
         this->zoom125ToolStripMenuItem->Tag = 1.25;
-
         this->zoom150ToolStripMenuItem->Name = L"zoom150ToolStripMenuItem";
         this->zoom150ToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->zoom150ToolStripMenuItem->Text = L"150%";
         this->zoom150ToolStripMenuItem->Tag = 1.5;
-
-        // Background Color 子選單
         this->backgroundColorToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
-            this->whiteBackgroundToolStripMenuItem, this->blackBackgroundToolStripMenuItem,
-                this->blueBackgroundToolStripMenuItem, this->transparentBackgroundToolStripMenuItem
+            this->whiteBackgroundToolStripMenuItem,
+                this->blackBackgroundToolStripMenuItem, this->blueBackgroundToolStripMenuItem, this->transparentBackgroundToolStripMenuItem
         });
         this->backgroundColorToolStripMenuItem->Name = L"backgroundColorToolStripMenuItem";
         this->backgroundColorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->backgroundColorToolStripMenuItem->Text = L"Background Color";
-
         this->whiteBackgroundToolStripMenuItem->Checked = true;
         this->whiteBackgroundToolStripMenuItem->Name = L"whiteBackgroundToolStripMenuItem";
         this->whiteBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->whiteBackgroundToolStripMenuItem->Text = L"White";
         this->whiteBackgroundToolStripMenuItem->Tag = System::Drawing::Color::White;
-
         this->blackBackgroundToolStripMenuItem->Name = L"blackBackgroundToolStripMenuItem";
         this->blackBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->blackBackgroundToolStripMenuItem->Text = L"Black";
         this->blackBackgroundToolStripMenuItem->Tag = System::Drawing::Color::Black;
-
         this->blueBackgroundToolStripMenuItem->Name = L"blueBackgroundToolStripMenuItem";
         this->blueBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->blueBackgroundToolStripMenuItem->Text = L"Blue";
         this->blueBackgroundToolStripMenuItem->Tag = System::Drawing::Color::Blue;
-
         this->transparentBackgroundToolStripMenuItem->Name = L"transparentBackgroundToolStripMenuItem";
         this->transparentBackgroundToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->transparentBackgroundToolStripMenuItem->Text = L"Transparent";
         this->transparentBackgroundToolStripMenuItem->Tag = System::Drawing::Color::Transparent;
-
         this->devToolsToolStripMenuItem->Name = L"devToolsToolStripMenuItem";
         this->devToolsToolStripMenuItem->ShortcutKeys = System::Windows::Forms::Keys::F12;
         this->devToolsToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->devToolsToolStripMenuItem->Text = L"Developer Tools";
-
-        // Toggle Visibility 選單項目設定
         this->toggleVisibilityToolStripMenuItem->CheckOnClick = true;
-        this->toggleVisibilityToolStripMenuItem->Checked = true;  // 預設為可見
+        this->toggleVisibilityToolStripMenuItem->Checked = true;
         this->toggleVisibilityToolStripMenuItem->Name = L"toggleVisibilityToolStripMenuItem";
         this->toggleVisibilityToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->toggleVisibilityToolStripMenuItem->Text = L"Toggle Visibility";
-
         this->viewSourceToolStripMenuItem->Name = L"viewSourceToolStripMenuItem";
-        this->viewSourceToolStripMenuItem->ShortcutKeys = (System::Windows::Forms::Keys)(System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::U);
+        this->viewSourceToolStripMenuItem->ShortcutKeys = static_cast<System::Windows::Forms::Keys>((System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::U));
         this->viewSourceToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->viewSourceToolStripMenuItem->Text = L"View Source";
-
-        // Script 選單
-        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(3) {
-            this->injectScriptToolStripMenuItem, this->executeJavaScriptToolStripMenuItem, this->addHostObjectToolStripMenuItem
+        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
+            this->injectScriptToolStripMenuItem,
+                this->executeJavaScriptToolStripMenuItem, this->addHostObjectToolStripMenuItem
         });
         this->scriptToolStripMenuItem->Name = L"scriptToolStripMenuItem";
         this->scriptToolStripMenuItem->Size = System::Drawing::Size(49, 20);
         this->scriptToolStripMenuItem->Text = L"Script";
-
         this->injectScriptToolStripMenuItem->Name = L"injectScriptToolStripMenuItem";
         this->injectScriptToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->injectScriptToolStripMenuItem->Text = L"Inject Script";
-
         this->executeJavaScriptToolStripMenuItem->Name = L"executeJavaScriptToolStripMenuItem";
         this->executeJavaScriptToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->executeJavaScriptToolStripMenuItem->Text = L"Execute JavaScript";
-
         this->addHostObjectToolStripMenuItem->Name = L"addHostObjectToolStripMenuItem";
         this->addHostObjectToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->addHostObjectToolStripMenuItem->Text = L"Add Host Object";
-
-        // Scenario 選單
         this->scenarioToolStripMenuItem->Name = L"scenarioToolStripMenuItem";
         this->scenarioToolStripMenuItem->Size = System::Drawing::Size(64, 20);
         this->scenarioToolStripMenuItem->Text = L"Scenario";
-
-        // Audio 選單
         this->audioToolStripMenuItem->Name = L"audioToolStripMenuItem";
         this->audioToolStripMenuItem->Size = System::Drawing::Size(51, 20);
         this->audioToolStripMenuItem->Text = L"Audio";
-
-        // Help 選單
         this->helpToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
             this->aboutToolStripMenuItem,
-            gcnew System::Windows::Forms::ToolStripSeparator(),
-            this->openWebView2DevToolsToolStripMenuItem
+                (gcnew System::Windows::Forms::ToolStripSeparator()), this->openWebView2DevToolsToolStripMenuItem
         });
         this->helpToolStripMenuItem->Name = L"helpToolStripMenuItem";
         this->helpToolStripMenuItem->Size = System::Drawing::Size(44, 20);
         this->helpToolStripMenuItem->Text = L"Help";
-
         this->aboutToolStripMenuItem->Name = L"aboutToolStripMenuItem";
         this->aboutToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->aboutToolStripMenuItem->Text = L"About";
-
         this->openWebView2DevToolsToolStripMenuItem->Name = L"openWebView2DevToolsToolStripMenuItem";
         this->openWebView2DevToolsToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->openWebView2DevToolsToolStripMenuItem->Text = L"Open WebView2 DevTools";
-
-        // 表單設定
         this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
         this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
         this->ClientSize = System::Drawing::Size(1000, 800);
@@ -635,9 +522,9 @@ namespace WebView2CppCliBrowser {
         this->MainMenuStrip = this->menuStrip1;
         this->Name = L"Form1";
         this->Text = L"WebView2WinFormsBrowser - Microsoft Edge WebView2";
-
         this->ResumeLayout(false);
         this->PerformLayout();
+
     }
 
     void Form1::InitializeAsync()
