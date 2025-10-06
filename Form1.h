@@ -60,6 +60,7 @@ namespace WebView2CppCliBrowser {
 
     private:
         System::ComponentModel::Container^ components;
+        //HostObject^ hostObject;
 
         // WebView2 控制項
         Microsoft::Web::WebView2::WinForms::WebView2^ webView;
@@ -141,6 +142,14 @@ namespace WebView2CppCliBrowser {
 
         // Scenario 選單
         ToolStripMenuItem^ scenarioToolStripMenuItem;
+        ToolStripMenuItem^ authenticationToolStripMenuItem;
+        ToolStripMenuItem^ clearBrowsingDataToolStripMenuItem;
+        ToolStripMenuItem^ clientCertificateRequestToolStripMenuItem;
+        ToolStripMenuItem^ cookieManagementToolStripMenuItem;
+        ToolStripMenuItem^ addRemoteObjectToolStripMenuItem;
+        ToolStripMenuItem^ domContentLoadedToolStripMenuItem;
+        ToolStripMenuItem^ navigateWithWebResourceRequestToolStripMenuItem;
+        ToolStripMenuItem^ webMessageToolStripMenuItem;
 
         // Audio 選單
         ToolStripMenuItem^ audioToolStripMenuItem;
@@ -198,6 +207,36 @@ namespace WebView2CppCliBrowser {
         void devToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void viewSourceToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
+
+        // 事件處理方法宣告
+        void authenticationToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void clearBrowsingDataToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void clientCertificateRequestToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void addRemoteObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void domContentLoadedToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void navigateWithWebResourceRequestToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        // Cookie Management
+        void cookieManagementToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void webMessageToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        // 新增助手方法宣告
+        //void OnClearBrowsingDataCompleted(System::Threading::Tasks::Task^ task);
+        //void ShowPdfResult(String^ message);
+        void InvokeShowBrowsingDataClearComplete();
+        void InvokeShowDOMContentLoaded();
+        void InvokeShowWebMessage(String^ message);
+        void OnGetCookiesCompleted(Task<System::Collections::Generic::IList<Microsoft::Web::WebView2::Core::CoreWebView2Cookie^>^>^ task);
+        void ShowCookieInfo(System::String^ cookieInfo);
+
+
+        // WebView2 事件處理
+        void WebView_BasicAuthenticationRequested(Object^ sender, CoreWebView2BasicAuthenticationRequestedEventArgs^ e);
+        void WebView_ClientCertificateRequested(Object^ sender, CoreWebView2ClientCertificateRequestedEventArgs^ e);
+        void WebView_DOMContentLoaded(Object^ sender, CoreWebView2DOMContentLoadedEventArgs^ e);
+        void WebView_WebMessageReceived(Object^ sender, CoreWebView2WebMessageReceivedEventArgs^ e);
+
+        // 添加缺少的方法宣告到 Form1.h
+        void OnClearBrowsingDataCompleted(Task^ task);
+
         void injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
@@ -227,3 +266,29 @@ namespace WebView2CppCliBrowser {
         }
     };
 }
+/*
+ref class HostObject
+{
+public:
+    property String^ LastMessage;
+    property int MessageCount;
+
+    HostObject()
+    {
+        LastMessage = "";
+        MessageCount = 0;
+    }
+
+    void ProcessMessage(String^ message)
+    {
+        LastMessage = message;
+        MessageCount++;
+        System::Console::WriteLine("Received message: " + message);
+    }
+
+    String^ GetStatus()
+    {
+        return "Message count: " + MessageCount;
+    }
+};
+*/

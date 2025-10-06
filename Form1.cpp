@@ -71,6 +71,11 @@ namespace WebView2CppCliBrowser {
     {
         InitializeComponent();
         InitializeAsync();
+        // 創建主機物件實例
+        //hostObject = gcnew HostObject();
+
+        // 初始化 WebView2
+        //InitializeWebView2();
 
         // WebView 事件
         this->webView->CoreWebView2InitializationCompleted += gcnew EventHandler<CoreWebView2InitializationCompletedEventArgs^>(this, &Form1::WebView_CoreWebView2InitializationCompleted);
@@ -125,6 +130,16 @@ namespace WebView2CppCliBrowser {
         this->clearCacheToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearCacheToolStripMenuItem_Click);
         // View 選單事件 (在現有 View 選單事件後新增)
         this->toggleVisibilityToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleVisibilityToolStripMenuItem_Click);
+
+        // Scenario 選單事件
+        this->authenticationToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::authenticationToolStripMenuItem_Click);
+        this->clearBrowsingDataToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearBrowsingDataToolStripMenuItem_Click);
+        this->clientCertificateRequestToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clientCertificateRequestToolStripMenuItem_Click);
+        this->cookieManagementToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::cookieManagementToolStripMenuItem_Click);
+        this->addRemoteObjectToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::addRemoteObjectToolStripMenuItem_Click);
+        this->domContentLoadedToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::domContentLoadedToolStripMenuItem_Click);
+        this->navigateWithWebResourceRequestToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::navigateWithWebResourceRequestToolStripMenuItem_Click);
+        this->webMessageToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::webMessageToolStripMenuItem_Click);
 
         // Help 選單事件
         this->aboutToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::aboutToolStripMenuItem_Click);
@@ -496,6 +511,70 @@ namespace WebView2CppCliBrowser {
         this->scenarioToolStripMenuItem->Name = L"scenarioToolStripMenuItem";
         this->scenarioToolStripMenuItem->Size = System::Drawing::Size(64, 20);
         this->scenarioToolStripMenuItem->Text = L"Scenario";
+        // 建立 Scenario 子選單項目
+        this->authenticationToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->clearBrowsingDataToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->clientCertificateRequestToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->cookieManagementToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->addRemoteObjectToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->domContentLoadedToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->navigateWithWebResourceRequestToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->webMessageToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+
+        // 設定 Scenario 選單項目
+        this->scenarioToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(8) {
+            this->authenticationToolStripMenuItem,
+                this->clearBrowsingDataToolStripMenuItem,
+                this->clientCertificateRequestToolStripMenuItem,
+                this->cookieManagementToolStripMenuItem,
+                this->addRemoteObjectToolStripMenuItem,
+                this->domContentLoadedToolStripMenuItem,
+                this->navigateWithWebResourceRequestToolStripMenuItem,
+                this->webMessageToolStripMenuItem
+        });
+
+        // Authentication
+        this->authenticationToolStripMenuItem->Name = L"authenticationToolStripMenuItem";
+        this->authenticationToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->authenticationToolStripMenuItem->Text = L"Authentication";
+
+        // Clear Browsing Data
+        this->clearBrowsingDataToolStripMenuItem->Name = L"clearBrowsingDataToolStripMenuItem";
+        this->clearBrowsingDataToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->clearBrowsingDataToolStripMenuItem->Text = L"Clear Browsing Data";
+
+        // Client Certificate Request
+        this->clientCertificateRequestToolStripMenuItem->Name = L"clientCertificateRequestToolStripMenuItem";
+        this->clientCertificateRequestToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->clientCertificateRequestToolStripMenuItem->Text = L"Client Certificate Request";
+
+        // Cookie Management
+        this->cookieManagementToolStripMenuItem->Name = L"cookieManagementToolStripMenuItem";
+        this->cookieManagementToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->cookieManagementToolStripMenuItem->Text = L"Cookie Management";
+
+        // Add Remote Object
+        this->addRemoteObjectToolStripMenuItem->Name = L"addRemoteObjectToolStripMenuItem";
+        this->addRemoteObjectToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->addRemoteObjectToolStripMenuItem->Text = L"Add Remote Object";
+
+        // DOM Content Loaded
+        this->domContentLoadedToolStripMenuItem->Name = L"domContentLoadedToolStripMenuItem";
+        this->domContentLoadedToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->domContentLoadedToolStripMenuItem->Text = L"DOM Content Loaded";
+
+        // Navigate with WebResourceRequest
+        this->navigateWithWebResourceRequestToolStripMenuItem->Name = L"navigateWithWebResourceRequestToolStripMenuItem";
+        this->navigateWithWebResourceRequestToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->navigateWithWebResourceRequestToolStripMenuItem->Text = L"Navigate with WebResourceRequest";
+
+        // Web Message
+        this->webMessageToolStripMenuItem->Name = L"webMessageToolStripMenuItem";
+        this->webMessageToolStripMenuItem->Size = System::Drawing::Size(280, 22);
+        this->webMessageToolStripMenuItem->Text = L"Web Message";
+
+
+
         this->audioToolStripMenuItem->Name = L"audioToolStripMenuItem";
         this->audioToolStripMenuItem->Size = System::Drawing::Size(51, 20);
         this->audioToolStripMenuItem->Text = L"Audio";
@@ -613,12 +692,9 @@ namespace WebView2CppCliBrowser {
 
     void Form1::WebView_DocumentTitleChanged(Object^ sender, Object^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr &&
-            !String::IsNullOrEmpty(this->webView->CoreWebView2->DocumentTitle))
-        {
-            this->Text = this->webView->CoreWebView2->DocumentTitle + " - WebView2WinFormsBrowser";
-        }
+        this->Text = this->webView->CoreWebView2->DocumentTitle;
     }
+
 
     void Form1::WebView_WindowCloseRequested(Object^ sender, Object^ e)
     {
@@ -945,6 +1021,421 @@ namespace WebView2CppCliBrowser {
             this->blackBackgroundToolStripMenuItem->Checked = (menuItem == this->blackBackgroundToolStripMenuItem);
             this->blueBackgroundToolStripMenuItem->Checked = (menuItem == this->blueBackgroundToolStripMenuItem);
             this->transparentBackgroundToolStripMenuItem->Checked = (menuItem == this->transparentBackgroundToolStripMenuItem);
+        }
+    }
+
+    // Clear Browsing Data 功能
+    void Form1::clearBrowsingDataToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            //try
+            //{
+            //    // 使用完整的命名空間
+            //    Microsoft::Web::WebView2::Core::CoreWebView2BrowsingDataKinds dataKinds = 
+            //        Microsoft::Web::WebView2::Core::CoreWebView2BrowsingDataKinds::All;
+            //    
+            //    auto profile = this->webView->CoreWebView2->Profile;
+            //    auto task = profile->ClearBrowsingDataAsync(dataKinds);
+            //    
+            //    task->ContinueWith(gcnew Action<Task^>(this, &Form1::OnClearBrowsingDataCompleted));
+            //}
+            //catch (System::Exception^ ex)
+            //{
+            //    MessageBox::Show("Failed to clear browsing data: " + ex->Message, 
+            //                   "Error", 
+            //                   MessageBoxButtons::OK, 
+            //                   MessageBoxIcon::Error);
+            //}
+        }
+    }
+
+
+
+    void Form1::OnClearBrowsingDataCompleted(Task^ task)
+    {
+        this->BeginInvoke(gcnew MethodInvoker(this, &Form1::InvokeShowBrowsingDataClearComplete));
+    }
+    void Form1::InvokeShowBrowsingDataClearComplete()
+    {
+        MessageBox::Show("Browsing data has been cleared successfully.",
+            "Clear Browsing Data",
+            MessageBoxButtons::OK,
+            MessageBoxIcon::Information);
+    }
+
+
+    // DOM Content Loaded 功能
+    void Form1::WebView_DOMContentLoaded(Object^ sender, CoreWebView2DOMContentLoadedEventArgs^ e)
+    {
+        this->BeginInvoke(gcnew MethodInvoker(this, &Form1::InvokeShowDOMContentLoaded));
+    }
+
+    void Form1::InvokeShowDOMContentLoaded()
+    {
+        this->statusLabel->Text = "DOM Content Loaded for: " + this->webView->Source->Host;
+    }
+
+    // Web Message 功能
+    void Form1::WebView_WebMessageReceived(Object^ sender, CoreWebView2WebMessageReceivedEventArgs^ e)
+    {
+        String^ message = e->TryGetWebMessageAsString();
+        this->BeginInvoke(gcnew Action<String^>(this, &Form1::InvokeShowWebMessage), message);
+    }
+
+    void Form1::InvokeShowWebMessage(String^ message)
+    {
+        MessageBox::Show("Received message from web page:\n\n" + message,
+            "Web Message Received",
+            MessageBoxButtons::OK,
+            MessageBoxIcon::Information);
+    }
+
+    // Authentication 功能
+    void Form1::authenticationToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            // 註冊基本驗證事件
+            this->webView->CoreWebView2->BasicAuthenticationRequested += gcnew EventHandler<CoreWebView2BasicAuthenticationRequestedEventArgs^>(this, &Form1::WebView_BasicAuthenticationRequested);
+
+            MessageBox::Show(
+                "Basic Authentication handler has been registered.\n" +
+                "Navigate to a site requiring authentication to test this feature.",
+                "Authentication",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Information);
+        }
+    }
+
+    void Form1::WebView_BasicAuthenticationRequested(Object^ sender, CoreWebView2BasicAuthenticationRequestedEventArgs^ e)
+    {
+        // 顯示認證對話框
+        String^ prompt = "Please enter credentials for: " + e->Uri + "\nRealm: " + e->Challenge;
+        String^ username = ShowInputDialog("Username:", "Authentication Required", "");
+
+        if (!String::IsNullOrEmpty(username))
+        {
+            String^ password = ShowInputDialog("Password:", "Authentication Required", "");
+            if (!String::IsNullOrEmpty(password))
+            {
+                e->Response->UserName = username;
+                e->Response->Password = password;
+            }
+        }
+    }
+
+    // Client Certificate Request 功能
+    void Form1::clientCertificateRequestToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            // 註冊客戶端證書請求事件
+            this->webView->CoreWebView2->ClientCertificateRequested += gcnew EventHandler<CoreWebView2ClientCertificateRequestedEventArgs^>(this, &Form1::WebView_ClientCertificateRequested);
+
+            MessageBox::Show(
+                "Client Certificate handler has been registered.\n" +
+                "Navigate to a site requiring client certificates to test this feature.",
+                "Client Certificate Request",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Information);
+        }
+    }
+
+    void Form1::WebView_ClientCertificateRequested(Object^ sender, CoreWebView2ClientCertificateRequestedEventArgs^ e)
+    {
+        auto certificateList = e->MutuallyTrustedCertificates;
+
+        if (certificateList->Count > 0)
+        {
+            // 簡單選擇第一個可用證書
+            e->SelectedCertificate = certificateList[0];
+            e->Handled = true;
+
+            String^ certInfo = "Using certificate: " + certificateList[0]->Subject;
+            MessageBox::Show(certInfo, "Client Certificate Selected",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Information);
+        }
+        else
+        {
+            e->Handled = true;
+            MessageBox::Show("No client certificates available.",
+                "Client Certificate Request",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Warning);
+        }
+    }
+
+    // Add Remote Object 功能
+// 使用 Dictionary 作為主機物件
+    void Form1::addRemoteObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            try
+            {
+                // 創建字典作為主機物件
+                auto hostDict = gcnew System::Collections::Generic::Dictionary<String^, Object^>();
+                hostDict["Initialized"] = System::DateTime::Now.ToString();
+                hostDict["MessageCount"] = 0;
+
+                // 添加到 WebView2
+                this->webView->CoreWebView2->AddHostObjectToScript("hostData", hostDict);
+
+                String^ script =
+                    "try {" +
+                    "  console.log('Host data dictionary available');" +
+                    "  console.log('Initialized: ' + hostData.Initialized);" +
+                    "  window.incrementMessageCount = function() {" +
+                    "    hostData.MessageCount = (hostData.MessageCount || 0) + 1;" +
+                    "    console.log('Message count: ' + hostData.MessageCount);" +
+                    "    return hostData.MessageCount;" +
+                    "  };" +
+                    "} catch (e) {" +
+                    "  console.error('Error with host data:', e);" +
+                    "}";
+
+                this->webView->CoreWebView2->ExecuteScriptAsync(script);
+
+                MessageBox::Show(
+                    "Host data dictionary has been added to the script context.\n" +
+                    "Available as 'hostData' with properties:\n" +
+                    " - Initialized\n" +
+                    " - MessageCount\n\n" +
+                    "Also available: window.incrementMessageCount() function",
+                    "Add Remote Object",
+                    MessageBoxButtons::OK,
+                    MessageBoxIcon::Information);
+            }
+            catch (System::Exception^ ex)
+            {
+                MessageBox::Show("Failed to add host object: " + ex->Message,
+                    "Add Remote Object",
+                    MessageBoxButtons::OK,
+                    MessageBoxIcon::Error);
+            }
+        }
+    }
+
+    // DOM Content Loaded 功能
+    void Form1::domContentLoadedToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            // 註冊 DOM 載入完成事件
+            this->webView->CoreWebView2->DOMContentLoaded += gcnew EventHandler<CoreWebView2DOMContentLoadedEventArgs^>(this, &Form1::WebView_DOMContentLoaded);
+
+            MessageBox::Show(
+                "DOM Content Loaded handler has been registered.\n" +
+                "Navigate to see when DOM loading completes.",
+                "DOM Content Loaded",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Information);
+        }
+    }
+
+    // Navigate with WebResourceRequest 功能
+// 使用字串格式的額外標頭
+    void Form1::navigateWithWebResourceRequestToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            String^ url = ShowInputDialog("Enter URL:", "Navigate with WebResourceRequest", "https://www.microsoft.com");
+
+            if (!String::IsNullOrEmpty(url))
+            {
+                try
+                {
+                    // 創建格式化的標頭字串
+                    String^ additionalHeaders =
+                        "X-Custom-Header: WebView2-Sample\r\n" +
+                        "User-Agent: WebView2CppCliBrowser/1.0\r\n" +
+                        "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\n" +
+                        "Accept-Language: en-US,en;q=0.9";
+
+                    // 將標頭字串提供給 CreateWebResourceRequest
+                    auto environment = this->webView->CoreWebView2->Environment;
+                    auto request = environment->CreateWebResourceRequest(url, "GET", nullptr, additionalHeaders);
+
+                    this->webView->CoreWebView2->NavigateWithWebResourceRequest(request);
+                }
+                catch (System::Exception^ ex)
+                {
+                    MessageBox::Show("Failed to navigate with WebResourceRequest: " + ex->Message,
+                        "Navigation Error",
+                        MessageBoxButtons::OK,
+                        MessageBoxIcon::Error);
+                }
+            }
+        }
+    }
+
+    // Cookie Management 功能
+    void Form1::cookieManagementToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            try
+            {
+                // 確保 CookieManager 可用
+                if (this->webView->CoreWebView2->CookieManager == nullptr)
+                {
+                    MessageBox::Show("CookieManager is not available.", 
+                                   "Error", 
+                                   MessageBoxButtons::OK, 
+                                   MessageBoxIcon::Error);
+                    return;
+                }
+                
+                // 使用目前的網頁 URI
+                System::String^ uri = this->webView->Source->AbsoluteUri;
+                if (String::IsNullOrEmpty(uri) || uri->StartsWith("about:"))
+                {
+                    uri = "https://www.example.com";
+                }
+                
+                // 執行非同步作業並等待結果
+                auto task = this->webView->CoreWebView2->CookieManager->GetCookiesAsync(uri);
+                
+                // 使用 Wait 等待完成後處理
+                task->Wait();
+                
+                if (task->IsCompleted && !task->IsFaulted)
+                {
+                    auto cookies = task->Result;
+                    System::String^ cookieInfo = "Found " + cookies->Count + " cookies:\n\n";
+                    
+                    for each(auto cookie in cookies)
+                    {
+                        cookieInfo += "Name: " + cookie->Name + "\n";
+                        cookieInfo += "Value: " + (cookie->Value->Length > 50 ? 
+                            cookie->Value->Substring(0, 47) + "..." : cookie->Value) + "\n";
+                        cookieInfo += "Domain: " + cookie->Domain + "\n";
+                        cookieInfo += "Path: " + cookie->Path + "\n\n";
+                    }
+                    
+                    MessageBox::Show(cookieInfo, "Cookie Management", 
+                                   MessageBoxButtons::OK, 
+                                   MessageBoxIcon::Information);
+                }
+                else if (task->IsFaulted)
+                {
+                    MessageBox::Show("Failed to get cookies: " + task->Exception->Message, 
+                                   "Error", 
+                                   MessageBoxButtons::OK, 
+                                   MessageBoxIcon::Error);
+                }
+            }
+            catch (System::Exception^ ex)
+            {
+                MessageBox::Show("Failed to get cookies: " + ex->Message, 
+                               "Cookie Management", 
+                               MessageBoxButtons::OK, 
+                               MessageBoxIcon::Error);
+            }
+        }
+    }
+
+    // 處理取得 Cookies 的結果
+    void Form1::OnGetCookiesCompleted(Task<System::Collections::Generic::IList<Microsoft::Web::WebView2::Core::CoreWebView2Cookie^>^>^ task)
+    {
+        try
+        {
+            // 轉到 UI 執行緒
+            if (this->InvokeRequired)
+            {
+                this->BeginInvoke(gcnew Action<Task<System::Collections::Generic::IList<Microsoft::Web::WebView2::Core::CoreWebView2Cookie^>^>^>(this, &Form1::OnGetCookiesCompleted), task);
+                return;
+            }
+            
+            // 檢查任務狀態
+            if (task->IsFaulted)
+            {
+                System::Exception^ ex = task->Exception;
+                while (ex != nullptr)
+                {
+                    if (ex->InnerException != nullptr)
+                    {
+                        ex = ex->InnerException;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+                ShowCookieInfo("Failed to get cookies: " + ex->Message);
+                return;
+            }
+            
+            if (task->IsCanceled)
+            {
+                ShowCookieInfo("Get cookies operation was canceled.");
+                return;
+            }
+            
+            // 處理成功結果
+            auto cookies = task->Result;
+            System::String^ cookieInfo = "Found " + cookies->Count + " cookies:\n\n";
+            
+            for each(Microsoft::Web::WebView2::Core::CoreWebView2Cookie^ cookie in cookies)
+            {
+                cookieInfo += "Name: " + cookie->Name + "\n";
+                cookieInfo += "Value: " + (cookie->Value->Length > 50 ? 
+                    cookie->Value->Substring(0, 47) + "..." : cookie->Value) + "\n";
+                cookieInfo += "Domain: " + cookie->Domain + "\n";
+                cookieInfo += "Path: " + cookie->Path + "\n";
+                cookieInfo += "Expires: " +
+                    (cookie->Expires == System::DateTime::MinValue ? "Session" : cookie->Expires.ToString()) + "\n";
+
+                cookieInfo += "Is HttpOnly: " + (cookie->IsHttpOnly ? "Yes" : "No") + "\n";
+                cookieInfo += "Is Secure: " + (cookie->IsSecure ? "Yes" : "No") + "\n\n";
+            }
+            
+            ShowCookieInfo(cookieInfo);
+        }
+        catch (System::Exception^ ex)
+        {
+            ShowCookieInfo("Exception: " + ex->Message);
+        }
+    }
+
+
+    // 顯示 Cookie 資訊
+    void Form1::ShowCookieInfo(String^ cookieInfo)
+    {
+        MessageBox::Show(cookieInfo, 
+                        "Cookie Management", 
+                        MessageBoxButtons::OK, 
+                        MessageBoxIcon::Information);
+    }
+
+    // Web Message 功能
+    void Form1::webMessageToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView->CoreWebView2 != nullptr)
+        {
+            // 註冊 Web 訊息接收事件
+            this->webView->CoreWebView2->WebMessageReceived += gcnew EventHandler<CoreWebView2WebMessageReceivedEventArgs^>(this, &Form1::WebView_WebMessageReceived);
+
+            // 注入 JavaScript 來設定訊息傳送
+            String^ script =
+                "if (typeof window.sendMessageToHost === 'undefined') {" +
+                "  window.sendMessageToHost = function(message) {" +
+                "    window.chrome.webview.postMessage(message);" +
+                "  };" +
+                "  console.log('sendMessageToHost function added');" +
+                "}";
+
+            this->webView->CoreWebView2->AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext::All);
+            this->webView->CoreWebView2->ExecuteScriptAsync(script);
+
+            MessageBox::Show(
+                "Web Message handler has been registered.\n" +
+                "Use 'sendMessageToHost(message)' in JavaScript to send messages.",
+                "Web Message",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Information);
         }
     }
 
