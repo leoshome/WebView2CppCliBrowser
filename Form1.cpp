@@ -140,6 +140,8 @@ namespace WebView2CppCliBrowser {
         this->domContentLoadedToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::domContentLoadedToolStripMenuItem_Click);
         this->navigateWithWebResourceRequestToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::navigateWithWebResourceRequestToolStripMenuItem_Click);
         this->webMessageToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::webMessageToolStripMenuItem_Click);
+        // Audio 選單事件
+        this->toggleMuteStateToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleMuteStateToolStripMenuItem_Click);
 
         // Help 選單事件
         this->aboutToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::aboutToolStripMenuItem_Click);
@@ -582,6 +584,26 @@ namespace WebView2CppCliBrowser {
             this->aboutToolStripMenuItem,
                 (gcnew System::Windows::Forms::ToolStripSeparator()), this->openWebView2DevToolsToolStripMenuItem
         });
+
+        // 建立 Toggle Mute State 選單項目
+        this->toggleMuteStateToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+
+        // 設定 Audio 選單
+        this->audioToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(1) {
+            this->toggleMuteStateToolStripMenuItem
+        });
+
+        this->audioToolStripMenuItem->Name = L"audioToolStripMenuItem";
+        this->audioToolStripMenuItem->Size = System::Drawing::Size(51, 20);
+        this->audioToolStripMenuItem->Text = L"Audio";
+
+        // Toggle Mute State - 預設打勾(表示沒有靜音,有聲音)
+        this->toggleMuteStateToolStripMenuItem->Name = L"toggleMuteStateToolStripMenuItem";
+        this->toggleMuteStateToolStripMenuItem->Size = System::Drawing::Size(180, 22);
+        this->toggleMuteStateToolStripMenuItem->Text = L"Toggle Mute State";
+        this->toggleMuteStateToolStripMenuItem->Checked = true;  // 預設打勾 = 沒有靜音
+        this->toggleMuteStateToolStripMenuItem->CheckOnClick = true;  // 自動切換勾選狀態
+
         this->helpToolStripMenuItem->Name = L"helpToolStripMenuItem";
         this->helpToolStripMenuItem->Size = System::Drawing::Size(44, 20);
         this->helpToolStripMenuItem->Text = L"Help";
@@ -1649,6 +1671,37 @@ namespace WebView2CppCliBrowser {
                 // 在UI線程中顯示結果
                 this->Invoke(gcnew Action<String^>(this, &Form1::ShowScriptResult), result);
             }
+        }
+    }
+
+    // Audio 選單事件處理
+    void Form1::toggleMuteStateToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView != nullptr && this->webView->CoreWebView2 != nullptr)
+        {
+            try
+            {
+                bool isChecked = this->toggleMuteStateToolStripMenuItem->Checked;
+                this->webView->CoreWebView2->IsMuted = !isChecked;
+            }
+            catch (System::Exception^ ex)
+            {
+                MessageBox::Show(
+                    "Failed to toggle mute state: " + ex->Message,
+                    "Error",
+                    MessageBoxButtons::OK,
+                    MessageBoxIcon::Error
+                );
+            }
+        }
+        else
+        {
+            MessageBox::Show(
+                "WebView2 is not initialized",
+                "Error",
+                MessageBoxButtons::OK,
+                MessageBoxIcon::Warning
+            );
         }
     }
 

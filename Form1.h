@@ -153,6 +153,7 @@ namespace WebView2CppCliBrowser {
 
         // Audio 選單
         ToolStripMenuItem^ audioToolStripMenuItem;
+        ToolStripMenuItem^ toggleMuteStateToolStripMenuItem;
 
         // Help 選單
         ToolStripMenuItem^ helpToolStripMenuItem;
@@ -256,6 +257,8 @@ namespace WebView2CppCliBrowser {
         void OnPrintToPdfCompleted(Task<bool>^ task);
         void ShowPdfResult(System::String^ message);
 
+        // Audio 選單事件
+        void toggleMuteStateToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         // View 選單事件 (在現有事件後新增)
         void toggleVisibilityToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
