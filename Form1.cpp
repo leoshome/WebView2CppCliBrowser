@@ -1679,32 +1679,16 @@ namespace WebView2CppCliBrowser {
     {
         if (this->webView != nullptr && this->webView->CoreWebView2 != nullptr)
         {
-            try
-            {
-                bool isChecked = this->toggleMuteStateToolStripMenuItem->Checked;
-                this->webView->CoreWebView2->IsMuted = !isChecked;
-            }
-            catch (System::Exception^ ex)
-            {
-                MessageBox::Show(
-                    "Failed to toggle mute state: " + ex->Message,
-                    "Error",
-                    MessageBoxButtons::OK,
-                    MessageBoxIcon::Error
-                );
-            }
-        }
-        else
-        {
+            this->webView->CoreWebView2->IsMuted = !this->webView->CoreWebView2->IsMuted;
+
             MessageBox::Show(
-                "WebView2 is not initialized",
-                "Error",
+                this->webView->CoreWebView2->IsMuted ? "Mute state will be enabled" : "Mute state will be disabled",
+                "Mute",
                 MessageBoxButtons::OK,
-                MessageBoxIcon::Warning
+                MessageBoxIcon::Information
             );
         }
     }
-
     void Form1::ShowScriptResult(String^ result)
     {
         MessageBox::Show("Script execution result:\n" + result, "JavaScript Result",
