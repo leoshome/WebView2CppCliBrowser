@@ -63,7 +63,7 @@ namespace WebView2CppCliBrowser {
         //HostObject^ hostObject;
 
         // WebView2 控制項
-        Microsoft::Web::WebView2::WinForms::WebView2^ webView;
+        Microsoft::Web::WebView2::WinForms::WebView2^ webView2Control;
 
         // 工具列控制項
         ToolStrip^ toolStrip1;
@@ -84,7 +84,6 @@ namespace WebView2CppCliBrowser {
 
         // File 選單
         ToolStripMenuItem^ fileToolStripMenuItem;
-        ToolStripMenuItem^ newWindowToolStripMenuItem;
         ToolStripMenuItem^ printToPDFToolStripMenuItem;
         ToolStripMenuItem^ printToPDFPortraitToolStripMenuItem;
         ToolStripMenuItem^ printToPDFLandscapeToolStripMenuItem;
@@ -94,13 +93,16 @@ namespace WebView2CppCliBrowser {
 
         // Process 選單
         ToolStripMenuItem^ processToolStripMenuItem;
-        ToolStripMenuItem^ showBrowserProcessInfoToolStripMenuItem;
-        ToolStripMenuItem^ crashBrowserProcessToolStripMenuItem;
-        ToolStripMenuItem^ crashRendererProcessToolStripMenuItem;
-        ToolStripMenuItem^ showPerformanceInfoToolStripMenuItem;
+        ToolStripMenuItem^ showBrowserProcessInfoMenuItem;
+        ToolStripMenuItem^ crashBrowserProcessMenuItem;
+        ToolStripMenuItem^ crashRendererProcessMenuItem;
+        ToolStripMenuItem^ showPerformanceInfoMenuItem;
 
         // Window 選單
         ToolStripMenuItem^ windowToolStripMenuItem;
+        ToolStripMenuItem^ newWindowToolStripMenuItem;
+        ToolStripMenuItem^ closeWebViewToolStripMenuItem;
+        ToolStripMenuItem^ createWebViewToolStripMenuItem;
 
         // Settings 選單
         ToolStripMenuItem^ settingsToolStripMenuItem;
@@ -136,13 +138,13 @@ namespace WebView2CppCliBrowser {
 
         // Script 選單
         ToolStripMenuItem^ scriptToolStripMenuItem;
-        ToolStripMenuItem^ injectScriptToolStripMenuItem;
+        ToolStripMenuItem^ injectScriptMenuItem;
         ToolStripMenuItem^ executeJavaScriptToolStripMenuItem;
         ToolStripMenuItem^ addHostObjectToolStripMenuItem;
 
         // Scenario 選單
         ToolStripMenuItem^ scenarioToolStripMenuItem;
-        ToolStripMenuItem^ authenticationToolStripMenuItem;
+        ToolStripMenuItem^ AuthenticationMenuItem;
         ToolStripMenuItem^ clearBrowsingDataToolStripMenuItem;
         ToolStripMenuItem^ clientCertificateRequestToolStripMenuItem;
         ToolStripMenuItem^ cookieManagementToolStripMenuItem;
@@ -153,7 +155,7 @@ namespace WebView2CppCliBrowser {
 
         // Audio 選單
         ToolStripMenuItem^ audioToolStripMenuItem;
-        ToolStripMenuItem^ toggleMuteStateToolStripMenuItem;
+        ToolStripMenuItem^ toggleMuteStateStripMenuItem;
 
         // Help 選單
         ToolStripMenuItem^ helpToolStripMenuItem;
@@ -187,6 +189,11 @@ namespace WebView2CppCliBrowser {
         void newWindowToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void printToPDFPortraitToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void printToPDFLandscapeToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void closeWebViewToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void createWebViewToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void EnsureProcessIsClose(unsigned int pid);  // 強制關閉進程的方法
+        void HandleResize();  // 調整控制項大小的方法
+
         void getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
@@ -238,7 +245,7 @@ namespace WebView2CppCliBrowser {
         // 添加缺少的方法宣告到 Form1.h
         void OnClearBrowsingDataCompleted(Task^ task);
 
-        void injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void injectScriptMenuItem_Click(Object^ sender, EventArgs^ e);
         void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
@@ -265,7 +272,7 @@ namespace WebView2CppCliBrowser {
     public:
         property Microsoft::Web::WebView2::WinForms::WebView2^ WebViewControl
         {
-            Microsoft::Web::WebView2::WinForms::WebView2^ get() { return webView; }
+            Microsoft::Web::WebView2::WinForms::WebView2^ get() { return webView2Control; }
         }
     };
 }

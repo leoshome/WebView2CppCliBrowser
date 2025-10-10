@@ -78,10 +78,10 @@ namespace WebView2CppCliBrowser {
         //InitializeWebView2();
 
         // WebView 事件
-        this->webView->CoreWebView2InitializationCompleted += gcnew EventHandler<CoreWebView2InitializationCompletedEventArgs^>(this, &Form1::WebView_CoreWebView2InitializationCompleted);
-        this->webView->NavigationStarting += gcnew EventHandler<CoreWebView2NavigationStartingEventArgs^>(this, &Form1::WebView_NavigationStarting);
-        this->webView->NavigationCompleted += gcnew EventHandler<CoreWebView2NavigationCompletedEventArgs^>(this, &Form1::WebView_NavigationCompleted);
-        this->webView->SourceChanged += gcnew EventHandler<CoreWebView2SourceChangedEventArgs^>(this, &Form1::WebView_SourceChanged);
+        this->webView2Control->CoreWebView2InitializationCompleted += gcnew EventHandler<CoreWebView2InitializationCompletedEventArgs^>(this, &Form1::WebView_CoreWebView2InitializationCompleted);
+        this->webView2Control->NavigationStarting += gcnew EventHandler<CoreWebView2NavigationStartingEventArgs^>(this, &Form1::WebView_NavigationStarting);
+        this->webView2Control->NavigationCompleted += gcnew EventHandler<CoreWebView2NavigationCompletedEventArgs^>(this, &Form1::WebView_NavigationCompleted);
+        this->webView2Control->SourceChanged += gcnew EventHandler<CoreWebView2SourceChangedEventArgs^>(this, &Form1::WebView_SourceChanged);
 
         // 導航按鈕事件
         this->btnBack->Click += gcnew EventHandler(this, &Form1::btnBack_Click);
@@ -94,6 +94,10 @@ namespace WebView2CppCliBrowser {
         // File 選單事件
         this->exitToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::exitToolStripMenuItem_Click);
         this->newWindowToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::newWindowToolStripMenuItem_Click);
+        // Window 選單事件
+        this->closeWebViewToolStripMenuItem->Click += gcnew System::EventHandler(this, &Form1::closeWebViewToolStripMenuItem_Click);
+        this->createWebViewToolStripMenuItem->Click += gcnew System::EventHandler(this, &Form1::createWebViewToolStripMenuItem_Click);
+
         this->printToPDFPortraitToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::printToPDFPortraitToolStripMenuItem_Click);
         this->printToPDFLandscapeToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::printToPDFLandscapeToolStripMenuItem_Click);
         this->getDocumentTitleToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::getDocumentTitleToolStripMenuItem_Click);
@@ -120,7 +124,8 @@ namespace WebView2CppCliBrowser {
         this->viewSourceToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::viewSourceToolStripMenuItem_Click);
 
         // Script 選單事件
-        this->injectScriptToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::injectScriptToolStripMenuItem_Click);
+        // injectScriptMenuItem
+        this->injectScriptMenuItem->Click += gcnew EventHandler(this, &Form1::injectScriptMenuItem_Click);
         this->executeJavaScriptToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::executeJavaScriptToolStripMenuItem_Click);
         this->addHostObjectToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::addHostObjectToolStripMenuItem_Click);
 
@@ -132,7 +137,7 @@ namespace WebView2CppCliBrowser {
         this->toggleVisibilityToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleVisibilityToolStripMenuItem_Click);
 
         // Scenario 選單事件
-        this->authenticationToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::authenticationToolStripMenuItem_Click);
+        this->AuthenticationMenuItem->Click += gcnew EventHandler(this, &Form1::authenticationToolStripMenuItem_Click);
         this->clearBrowsingDataToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearBrowsingDataToolStripMenuItem_Click);
         this->clientCertificateRequestToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clientCertificateRequestToolStripMenuItem_Click);
         this->cookieManagementToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::cookieManagementToolStripMenuItem_Click);
@@ -141,17 +146,17 @@ namespace WebView2CppCliBrowser {
         this->navigateWithWebResourceRequestToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::navigateWithWebResourceRequestToolStripMenuItem_Click);
         this->webMessageToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::webMessageToolStripMenuItem_Click);
         // Audio 選單事件
-        this->toggleMuteStateToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleMuteStateToolStripMenuItem_Click);
+        this->toggleMuteStateStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleMuteStateToolStripMenuItem_Click);
 
         // Help 選單事件
         this->aboutToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::aboutToolStripMenuItem_Click);
         this->openWebView2DevToolsToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::openWebView2DevToolsToolStripMenuItem_Click);
 
         // Process 選單事件
-        this->showBrowserProcessInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showBrowserProcessInfoToolStripMenuItem_Click);
-        this->crashBrowserProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashBrowserProcessToolStripMenuItem_Click);
-        this->crashRendererProcessToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::crashRendererProcessToolStripMenuItem_Click);
-        this->showPerformanceInfoToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::showPerformanceInfoToolStripMenuItem_Click);
+        this->showBrowserProcessInfoMenuItem->Click += gcnew EventHandler(this, &Form1::showBrowserProcessInfoToolStripMenuItem_Click);
+        this->crashBrowserProcessMenuItem->Click += gcnew EventHandler(this, &Form1::crashBrowserProcessToolStripMenuItem_Click);
+        this->crashRendererProcessMenuItem->Click += gcnew EventHandler(this, &Form1::crashRendererProcessToolStripMenuItem_Click);
+        this->showPerformanceInfoMenuItem->Click += gcnew EventHandler(this, &Form1::showPerformanceInfoToolStripMenuItem_Click);
     }
 
     Form1::~Form1()
@@ -164,10 +169,10 @@ namespace WebView2CppCliBrowser {
     // 新增的 Settings 選單事件處理方法
     void Form1::defaultScriptDialogsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             bool isEnabled = this->defaultScriptDialogsToolStripMenuItem->Checked;
-            this->webView->CoreWebView2->Settings->AreDefaultScriptDialogsEnabled = isEnabled;
+            this->webView2Control->CoreWebView2->Settings->AreDefaultScriptDialogsEnabled = isEnabled;
 
             MessageBox::Show(
                 String::Format("Default Script Dialogs {0}", isEnabled ? "Enabled" : "Disabled"),
@@ -179,7 +184,7 @@ namespace WebView2CppCliBrowser {
 
     void Form1::serverCertificateErrorToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             MessageBox::Show(
                 "Server Certificate Error handling demonstration.\n\n" +
@@ -194,7 +199,7 @@ namespace WebView2CppCliBrowser {
     void Form1::InitializeComponent(void)
     {
         this->components = (gcnew System::ComponentModel::Container());
-        this->webView = (gcnew Microsoft::Web::WebView2::WinForms::WebView2());
+        this->webView2Control = (gcnew Microsoft::Web::WebView2::WinForms::WebView2());
         this->toolStrip1 = (gcnew System::Windows::Forms::ToolStrip());
         this->btnBack = (gcnew System::Windows::Forms::ToolStripButton());
         this->btnForward = (gcnew System::Windows::Forms::ToolStripButton());
@@ -208,11 +213,14 @@ namespace WebView2CppCliBrowser {
         this->menuStrip1 = (gcnew System::Windows::Forms::MenuStrip());
         this->fileToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->processToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->showBrowserProcessInfoToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->crashBrowserProcessToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->crashRendererProcessToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->showPerformanceInfoToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->showBrowserProcessInfoMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->crashBrowserProcessMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->crashRendererProcessMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->showPerformanceInfoMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->windowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->newWindowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->closeWebViewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->createWebViewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->settingsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->scriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -228,6 +236,7 @@ namespace WebView2CppCliBrowser {
         this->getDocumentTitleToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->getUserDataFolderToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->exitToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->toggleMuteStateStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->controlToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->acceleratorKeysToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->allowExternalDropToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -253,19 +262,19 @@ namespace WebView2CppCliBrowser {
         this->devToolsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewSourceToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->toggleVisibilityToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->injectScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->injectScriptMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->executeJavaScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->addHostObjectToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->SuspendLayout();
-        this->webView->AllowExternalDrop = true;
-        this->webView->CreationProperties = nullptr;
-        this->webView->DefaultBackgroundColor = System::Drawing::Color::White;
-        this->webView->Dock = System::Windows::Forms::DockStyle::Fill;
-        this->webView->Location = System::Drawing::Point(0, 49);
-        this->webView->Name = L"webView";
-        this->webView->Size = System::Drawing::Size(1000, 728);
-        this->webView->TabIndex = 0;
-        this->webView->ZoomFactor = 1;
+        this->webView2Control->AllowExternalDrop = true;
+        this->webView2Control->CreationProperties = nullptr;
+        this->webView2Control->DefaultBackgroundColor = System::Drawing::Color::White;
+        this->webView2Control->Dock = System::Windows::Forms::DockStyle::Fill;
+        this->webView2Control->Location = System::Drawing::Point(0, 49);
+        this->webView2Control->Name = L"webView";
+        this->webView2Control->Size = System::Drawing::Size(1000, 728);
+        this->webView2Control->TabIndex = 0;
+        this->webView2Control->ZoomFactor = 1;
         this->toolStrip1->Items->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(6) {
             this->btnBack, this->btnForward,
                 this->btnReload, this->btnStop, this->txtAddress, this->btnGo
@@ -345,28 +354,66 @@ namespace WebView2CppCliBrowser {
         this->exitToolStripMenuItem->Name = L"exitToolStripMenuItem";
         this->exitToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->exitToolStripMenuItem->Text = L"Exit";
+        //
+        // processToolStripMenuItem
+        //
         this->processToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(4) {
-            this->showBrowserProcessInfoToolStripMenuItem,
-                this->crashBrowserProcessToolStripMenuItem, this->crashRendererProcessToolStripMenuItem, this->showPerformanceInfoToolStripMenuItem
+            this->showBrowserProcessInfoMenuItem,
+            this->crashBrowserProcessMenuItem, 
+            this->crashRendererProcessMenuItem, 
+            this->showPerformanceInfoMenuItem
         });
         this->processToolStripMenuItem->Name = L"processToolStripMenuItem";
-        this->processToolStripMenuItem->Size = System::Drawing::Size(59, 20);
         this->processToolStripMenuItem->Text = L"Process";
-        this->showBrowserProcessInfoToolStripMenuItem->Name = L"showBrowserProcessInfoToolStripMenuItem";
-        this->showBrowserProcessInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
-        this->showBrowserProcessInfoToolStripMenuItem->Text = L"Show Browser Process Info";
-        this->crashBrowserProcessToolStripMenuItem->Name = L"crashBrowserProcessToolStripMenuItem";
-        this->crashBrowserProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
-        this->crashBrowserProcessToolStripMenuItem->Text = L"Crash Browser Process";
-        this->crashRendererProcessToolStripMenuItem->Name = L"crashRendererProcessToolStripMenuItem";
-        this->crashRendererProcessToolStripMenuItem->Size = System::Drawing::Size(200, 22);
-        this->crashRendererProcessToolStripMenuItem->Text = L"Crash Renderer Process";
-        this->showPerformanceInfoToolStripMenuItem->Name = L"showPerformanceInfoToolStripMenuItem";
-        this->showPerformanceInfoToolStripMenuItem->Size = System::Drawing::Size(200, 22);
-        this->showPerformanceInfoToolStripMenuItem->Text = L"Show Performance Info";
+        //
+        // showBrowserProcessInfoMenuItem
+        //
+        this->showBrowserProcessInfoMenuItem->Name = L"showBrowserProcessInfoToolStripMenuItem";
+        this->showBrowserProcessInfoMenuItem->Text = L"Show Browser Process Info";
+        //
+        // crashBrowserProcessMenuItem
+        //
+        this->crashBrowserProcessMenuItem->Name = L"crashBrowserProcessToolStripMenuItem";
+        this->crashBrowserProcessMenuItem->Text = L"Crash Browser Process";
+        //
+        // crashRendererProcessMenuItem
+        //
+        this->crashRendererProcessMenuItem->Name = L"crashRendererProcessToolStripMenuItem";
+        this->crashRendererProcessMenuItem->Text = L"Crash Renderer Process";
+        //
+        // showPerformanceInfoMenuItem
+        //
+        this->showPerformanceInfoMenuItem->Name = L"showPerformanceInfoToolStripMenuItem";
+        this->showPerformanceInfoMenuItem->Text = L"Show Performance Info";
+        // 
+        // windowToolStripMenuItem
+        // 
+        this->windowToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
+            this->closeWebViewToolStripMenuItem,
+            this->createWebViewToolStripMenuItem,
+            this->newWindowToolStripMenuItem,
+        });
         this->windowToolStripMenuItem->Name = L"windowToolStripMenuItem";
         this->windowToolStripMenuItem->Size = System::Drawing::Size(63, 20);
         this->windowToolStripMenuItem->Text = L"Window";
+        // 
+        // newWindowToolStripMenuItem
+        // 
+        this->newWindowToolStripMenuItem->Name = L"newWindowToolStripMenuItem";
+        this->newWindowToolStripMenuItem->ShortcutKeys = static_cast<System::Windows::Forms::Keys>((System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::N));
+        this->newWindowToolStripMenuItem->Text = L"Create new window";
+        // 
+        // closeWebViewToolStripMenuItem
+        // 
+        this->closeWebViewToolStripMenuItem->Name = L"closeWebViewToolStripMenuItem";
+        this->closeWebViewToolStripMenuItem->Text = L"Close WebView";
+        // 
+        // createWebViewToolStripMenuItem
+        // 
+        this->createWebViewToolStripMenuItem->Name = L"CreateWebViewToolStripMenuItem";
+        this->createWebViewToolStripMenuItem->Text = L"Create WebView";
+        this->createWebViewToolStripMenuItem->Enabled = false;
+
         this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->controlToolStripMenuItem,
                 this->userAgentToolStripMenuItem, this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator())
@@ -376,8 +423,9 @@ namespace WebView2CppCliBrowser {
         this->settingsToolStripMenuItem->Text = L"Settings";
         this->controlToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->acceleratorKeysToolStripMenuItem,
-                this->allowExternalDropToolStripMenuItem, this->defaultScriptDialogsToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator()),
-                this->serverCertificateErrorToolStripMenuItem
+            this->allowExternalDropToolStripMenuItem, 
+            this->defaultScriptDialogsToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator()),
+            this->serverCertificateErrorToolStripMenuItem
         });
         this->controlToolStripMenuItem->Name = L"controlToolStripMenuItem";
         this->controlToolStripMenuItem->Size = System::Drawing::Size(180, 22);
@@ -495,15 +543,17 @@ namespace WebView2CppCliBrowser {
         this->viewSourceToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->viewSourceToolStripMenuItem->Text = L"View Source";
         this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
-            this->injectScriptToolStripMenuItem,
+            this->injectScriptMenuItem,
                 this->executeJavaScriptToolStripMenuItem, this->addHostObjectToolStripMenuItem
         });
         this->scriptToolStripMenuItem->Name = L"scriptToolStripMenuItem";
         this->scriptToolStripMenuItem->Size = System::Drawing::Size(49, 20);
         this->scriptToolStripMenuItem->Text = L"Script";
-        this->injectScriptToolStripMenuItem->Name = L"injectScriptToolStripMenuItem";
-        this->injectScriptToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->injectScriptToolStripMenuItem->Text = L"Inject Script";
+
+        this->injectScriptMenuItem->Name = L"injectScriptMenuItem";
+        // this->injectScriptMenuItem->Size = System::Drawing::Size(180, 22);
+        this->injectScriptMenuItem->Text = L"Inject Script";
+
         this->executeJavaScriptToolStripMenuItem->Name = L"executeJavaScriptToolStripMenuItem";
         this->executeJavaScriptToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->executeJavaScriptToolStripMenuItem->Text = L"Execute JavaScript";
@@ -514,7 +564,7 @@ namespace WebView2CppCliBrowser {
         this->scenarioToolStripMenuItem->Size = System::Drawing::Size(64, 20);
         this->scenarioToolStripMenuItem->Text = L"Scenario";
         // 建立 Scenario 子選單項目
-        this->authenticationToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->AuthenticationMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->clearBrowsingDataToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->clientCertificateRequestToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->cookieManagementToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -525,7 +575,7 @@ namespace WebView2CppCliBrowser {
 
         // 設定 Scenario 選單項目
         this->scenarioToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(8) {
-            this->authenticationToolStripMenuItem,
+            this->AuthenticationMenuItem,
                 this->clearBrowsingDataToolStripMenuItem,
                 this->clientCertificateRequestToolStripMenuItem,
                 this->cookieManagementToolStripMenuItem,
@@ -534,11 +584,6 @@ namespace WebView2CppCliBrowser {
                 this->navigateWithWebResourceRequestToolStripMenuItem,
                 this->webMessageToolStripMenuItem
         });
-
-        // Authentication
-        this->authenticationToolStripMenuItem->Name = L"authenticationToolStripMenuItem";
-        this->authenticationToolStripMenuItem->Size = System::Drawing::Size(280, 22);
-        this->authenticationToolStripMenuItem->Text = L"Authentication";
 
         // Clear Browsing Data
         this->clearBrowsingDataToolStripMenuItem->Name = L"clearBrowsingDataToolStripMenuItem";
@@ -576,47 +621,50 @@ namespace WebView2CppCliBrowser {
         this->webMessageToolStripMenuItem->Text = L"Web Message";
 
 
-
+        //
+        // audioToolStripMenuItem
+        //
+        this->audioToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(1) {
+            this->toggleMuteStateStripMenuItem
+        });
         this->audioToolStripMenuItem->Name = L"audioToolStripMenuItem";
-        this->audioToolStripMenuItem->Size = System::Drawing::Size(51, 20);
         this->audioToolStripMenuItem->Text = L"Audio";
+        //
+        // toggleMuteStateStripMenuItem
+        //
+        this->toggleMuteStateStripMenuItem->Name = L"toggleMuteStateToolStripMenuItem";
+        this->toggleMuteStateStripMenuItem->Text = L"Toggle Mute State";
+        this->toggleMuteStateStripMenuItem->Checked = true;
+        this->toggleMuteStateStripMenuItem->CheckOnClick = true;
+        //
+        // helpToolStripMenuItem
+        //
         this->helpToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
             this->aboutToolStripMenuItem,
                 (gcnew System::Windows::Forms::ToolStripSeparator()), this->openWebView2DevToolsToolStripMenuItem
         });
-
-        // 建立 Toggle Mute State 選單項目
-        this->toggleMuteStateToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-
-        // 設定 Audio 選單
-        this->audioToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^ >(1) {
-            this->toggleMuteStateToolStripMenuItem
-        });
-
-        this->audioToolStripMenuItem->Name = L"audioToolStripMenuItem";
-        this->audioToolStripMenuItem->Size = System::Drawing::Size(51, 20);
-        this->audioToolStripMenuItem->Text = L"Audio";
-
-        // Toggle Mute State - 預設打勾(表示沒有靜音,有聲音)
-        this->toggleMuteStateToolStripMenuItem->Name = L"toggleMuteStateToolStripMenuItem";
-        this->toggleMuteStateToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->toggleMuteStateToolStripMenuItem->Text = L"Toggle Mute State";
-        this->toggleMuteStateToolStripMenuItem->Checked = true;  // 預設打勾 = 沒有靜音
-        this->toggleMuteStateToolStripMenuItem->CheckOnClick = true;  // 自動切換勾選狀態
-
         this->helpToolStripMenuItem->Name = L"helpToolStripMenuItem";
-        this->helpToolStripMenuItem->Size = System::Drawing::Size(44, 20);
         this->helpToolStripMenuItem->Text = L"Help";
+        //
+        // aboutToolStripMenuItem
+        //
         this->aboutToolStripMenuItem->Name = L"aboutToolStripMenuItem";
-        this->aboutToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->aboutToolStripMenuItem->Text = L"About";
+        //
+        // AuthenticationMenuItem
+        //
+        this->AuthenticationMenuItem->Name = L"authenticationToolStripMenuItem";
+        this->AuthenticationMenuItem->Text = L"Authentication";
+
+
+
         this->openWebView2DevToolsToolStripMenuItem->Name = L"openWebView2DevToolsToolStripMenuItem";
         this->openWebView2DevToolsToolStripMenuItem->Size = System::Drawing::Size(200, 22);
         this->openWebView2DevToolsToolStripMenuItem->Text = L"Open WebView2 DevTools";
         this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
         this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
         this->ClientSize = System::Drawing::Size(1000, 800);
-        this->Controls->Add(this->webView);
+        this->Controls->Add(this->webView2Control);
         this->Controls->Add(this->toolStrip1);
         this->Controls->Add(this->statusStrip1);
         this->Controls->Add(this->menuStrip1);
@@ -631,11 +679,11 @@ namespace WebView2CppCliBrowser {
     void Form1::InitializeAsync()
     {
         // WebView2 初始化
-        if (this->webView != nullptr)
+        if (this->webView2Control != nullptr)
         {
             try
             {
-                this->webView->EnsureCoreWebView2Async(nullptr, nullptr);
+                this->webView2Control->EnsureCoreWebView2Async(nullptr, nullptr);
             }
             catch (System::Exception^ ex)
             {
@@ -647,7 +695,7 @@ namespace WebView2CppCliBrowser {
 
     void Form1::OnWebViewInitialized(Task^ task)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             UpdateNavButtons();
         }
@@ -655,10 +703,10 @@ namespace WebView2CppCliBrowser {
 
     void Form1::UpdateNavButtons()
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->btnBack->Enabled = this->webView->CoreWebView2->CanGoBack;
-            this->btnForward->Enabled = this->webView->CoreWebView2->CanGoForward;
+            this->btnBack->Enabled = this->webView2Control->CoreWebView2->CanGoBack;
+            this->btnForward->Enabled = this->webView2Control->CoreWebView2->CanGoForward;
         }
     }
 
@@ -667,12 +715,12 @@ namespace WebView2CppCliBrowser {
         if (e->IsSuccess)
         {
             // 註冊額外事件
-            this->webView->CoreWebView2->DocumentTitleChanged += gcnew EventHandler<Object^>(this, &Form1::WebView_DocumentTitleChanged);
-            this->webView->CoreWebView2->WindowCloseRequested += gcnew EventHandler<Object^>(this, &Form1::WebView_WindowCloseRequested);
-            this->webView->CoreWebView2->NewWindowRequested += gcnew EventHandler<CoreWebView2NewWindowRequestedEventArgs^>(this, &Form1::WebView_NewWindowRequested);
+            this->webView2Control->CoreWebView2->DocumentTitleChanged += gcnew EventHandler<Object^>(this, &Form1::WebView_DocumentTitleChanged);
+            this->webView2Control->CoreWebView2->WindowCloseRequested += gcnew EventHandler<Object^>(this, &Form1::WebView_WindowCloseRequested);
+            this->webView2Control->CoreWebView2->NewWindowRequested += gcnew EventHandler<CoreWebView2NewWindowRequestedEventArgs^>(this, &Form1::WebView_NewWindowRequested);
 
             // 導航到預設頁面
-            this->webView->CoreWebView2->Navigate("https://appassets.example/AppStartPage.html");
+            this->webView2Control->CoreWebView2->Navigate("https://appassets.example/AppStartPage.html");
             this->statusLabel->Text = "WebView2 initialized successfully";
         }
         else
@@ -706,15 +754,15 @@ namespace WebView2CppCliBrowser {
 
     void Form1::WebView_SourceChanged(Object^ sender, CoreWebView2SourceChangedEventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->txtAddress->Text = this->webView->Source->AbsoluteUri;
+            this->txtAddress->Text = this->webView2Control->Source->AbsoluteUri;
         }
     }
 
     void Form1::WebView_DocumentTitleChanged(Object^ sender, Object^ e)
     {
-        this->Text = this->webView->CoreWebView2->DocumentTitle;
+        this->Text = this->webView2Control->CoreWebView2->DocumentTitle;
     }
 
 
@@ -728,52 +776,52 @@ namespace WebView2CppCliBrowser {
         // 在新視窗中開啟連結
         Form1^ newForm = gcnew Form1();
         newForm->Show();
-        e->NewWindow = newForm->webView->CoreWebView2;
+        e->NewWindow = newForm->webView2Control->CoreWebView2;
     }
 
     // 導航按鈕事件
     void Form1::btnBack_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr && this->webView->CoreWebView2->CanGoBack)
+        if (this->webView2Control->CoreWebView2 != nullptr && this->webView2Control->CoreWebView2->CanGoBack)
         {
-            this->webView->CoreWebView2->GoBack();
+            this->webView2Control->CoreWebView2->GoBack();
         }
     }
 
     void Form1::btnForward_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr && this->webView->CoreWebView2->CanGoForward)
+        if (this->webView2Control->CoreWebView2 != nullptr && this->webView2Control->CoreWebView2->CanGoForward)
         {
-            this->webView->CoreWebView2->GoForward();
+            this->webView2Control->CoreWebView2->GoForward();
         }
     }
 
     void Form1::btnReload_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->CoreWebView2->Reload();
+            this->webView2Control->CoreWebView2->Reload();
         }
     }
 
     void Form1::btnStop_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->CoreWebView2->Stop();
+            this->webView2Control->CoreWebView2->Stop();
         }
     }
 
     void Form1::btnGo_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr && !String::IsNullOrEmpty(this->txtAddress->Text))
+        if (this->webView2Control->CoreWebView2 != nullptr && !String::IsNullOrEmpty(this->txtAddress->Text))
         {
             String^ url = this->txtAddress->Text->Trim();
             if (!url->StartsWith("http://") && !url->StartsWith("https://"))
             {
                 url = "https://" + url;
             }
-            this->webView->CoreWebView2->Navigate(url);
+            this->webView2Control->CoreWebView2->Navigate(url);
         }
     }
 
@@ -797,6 +845,116 @@ namespace WebView2CppCliBrowser {
         newForm->Show();
     }
 
+    void Form1::closeWebViewToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView2Control != nullptr)
+        {
+            this->Controls->Remove(this->webView2Control);
+            delete this->webView2Control;
+            this->webView2Control = nullptr;
+            this->createWebViewToolStripMenuItem->Enabled = true;
+        }
+    }
+
+    void Form1::createWebViewToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        // 1. 如果已經存在 WebView2，先清理舊的
+        if (this->webView2Control != nullptr && this->webView2Control->CoreWebView2 != nullptr)
+        {
+            try
+            {
+                // 獲取瀏覽器進程 ID
+                unsigned int processId = this->webView2Control->CoreWebView2->BrowserProcessId;
+
+                // 移除並釋放控制項
+                this->Controls->Remove(this->webView2Control);
+                delete this->webView2Control;  // 相當於 Dispose()
+                this->webView2Control = nullptr;
+
+                // 強制關閉瀏覽器進程
+                EnsureProcessIsClose(processId);
+            }
+            catch (System::Exception^ ex)
+            {
+                System::Diagnostics::Debug::WriteLine("Error cleaning up WebView2: " + ex->Message);
+            }
+        }
+
+        // 2. 建立新的 WebView2 控制項
+        this->webView2Control = gcnew Microsoft::Web::WebView2::WinForms::WebView2();
+        this->webView2Control->AllowExternalDrop = true;
+        this->webView2Control->CreationProperties = nullptr;
+        this->webView2Control->DefaultBackgroundColor = System::Drawing::Color::Transparent;  // 注意：透明背景
+        this->webView2Control->Dock = System::Windows::Forms::DockStyle::Fill;
+        this->webView2Control->Location = System::Drawing::Point(0, 49);
+        this->webView2Control->Name = L"webView";
+        this->webView2Control->Size = System::Drawing::Size(1000, 728);
+        this->webView2Control->TabIndex = 0;
+        this->webView2Control->ZoomFactor = 1;
+
+        // 3. 加入到表單並初始化
+        this->Controls->Add(this->webView2Control);
+        this->webView2Control->BringToFront();
+
+        // 4. 重新初始化和調整大小
+        InitializeAsync();
+        HandleResize();  // 需要實作這個方法
+
+        this->createWebViewToolStripMenuItem->Enabled = false;
+    }
+
+    // 輔助方法：強制關閉進程
+    void Form1::EnsureProcessIsClose(unsigned int pid)
+    {
+        try
+        {
+            System::Diagnostics::Process^ process = System::Diagnostics::Process::GetProcessById((int)pid);
+            process->Kill();
+            process->WaitForExit(3000);  // 等待 3 秒
+        }
+        catch (System::ArgumentException^)
+        {
+            // 進程已經退出
+        }
+        catch (System::Exception^ ex)
+        {
+            System::Diagnostics::Debug::WriteLine("Failed to kill process: " + ex->Message);
+        }
+    }
+
+    void Form1::HandleResize()
+    {
+        if (this->webView2Control == nullptr)
+            return;
+
+        // 調整 WebView2 的大小
+        // C#: webView2Control.Size = this.ClientSize - new System.Drawing.Size(webView2Control.Location);
+        System::Drawing::Size newSize = System::Drawing::Size(
+            this->ClientSize.Width - this->webView2Control->Location.X,
+            this->ClientSize.Height - this->webView2Control->Location.Y
+        );
+        this->webView2Control->Size = newSize;
+
+        // 移動 Events 按鈕 (如果有的話)
+        //if (this->btnEvents != nullptr)
+        //{
+        //    this->btnEvents->Left = this->ClientSize.Width - this->btnEvents->Width;
+        //}
+
+        // 移動 Go 按鈕
+        //if (this->btnGo != nullptr && this->btnEvents != nullptr)
+        //{
+        //    this->btnGo->Left = this->btnEvents->Left - this->btnGo->Size.Width;
+        //}
+
+        //// 調整 URL 文字框的寬度
+        //if (this->txtAddress != nullptr && this->btnGo != nullptr)
+        //{
+        //    this->txtAddress->Width = this->btnGo->Left - this->txtAddress->Left;
+        //}
+    }
+
+
     // Print to PDF 功能實現 - Portrait 模式
     void Form1::printToPDFPortraitToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
@@ -811,7 +969,7 @@ namespace WebView2CppCliBrowser {
 
     void Form1::PrintToPDFWithOrientation(bool isLandscape)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             SaveFileDialog^ saveDialog = gcnew SaveFileDialog();
             saveDialog->Filter = "PDF Files|*.pdf";
@@ -823,7 +981,7 @@ namespace WebView2CppCliBrowser {
                 try
                 {
                     // 建立列印設定
-                    auto printSettings = this->webView->CoreWebView2->Environment->CreatePrintSettings();
+                    auto printSettings = this->webView2Control->CoreWebView2->Environment->CreatePrintSettings();
 
                     // 設定方向
                     if (isLandscape)
@@ -844,7 +1002,7 @@ namespace WebView2CppCliBrowser {
                     printSettings->MarginRight = 0.5;
 
                     // 執行列印到 PDF
-                    auto task = this->webView->CoreWebView2->PrintToPdfAsync(saveDialog->FileName, printSettings);
+                    auto task = this->webView2Control->CoreWebView2->PrintToPdfAsync(saveDialog->FileName, printSettings);
                     task->ContinueWith(gcnew System::Action<Task<bool>^>(this, &Form1::OnPrintToPdfCompleted));
                 }
                 catch (System::Exception^ ex)
@@ -878,9 +1036,9 @@ namespace WebView2CppCliBrowser {
     // Get Document Title 功能實現
     void Form1::getDocumentTitleToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            String^ title = this->webView->CoreWebView2->DocumentTitle;
+            String^ title = this->webView2Control->CoreWebView2->DocumentTitle;
             if (String::IsNullOrEmpty(title))
             {
                 title = "(No title)";
@@ -899,9 +1057,9 @@ namespace WebView2CppCliBrowser {
     // Get User Data Folder 功能實現
     void Form1::getUserDataFolderToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            String^ userDataFolder = this->webView->CoreWebView2->Environment->UserDataFolder;
+            String^ userDataFolder = this->webView2Control->CoreWebView2->Environment->UserDataFolder;
             MessageBox::Show("User Data Folder: " + userDataFolder, "Get User Data Folder",
                 MessageBoxButtons::OK, MessageBoxIcon::Information);
         }
@@ -915,38 +1073,38 @@ namespace WebView2CppCliBrowser {
     // Process 選單事件
     void Form1::showBrowserProcessInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             //this->webView->CoreWebView2->OpenBrowserProcessTaskManager();
             //var browserInfo = this.webView2Control.CoreWebView2.BrowserProcessId;
             //MessageBox.Show(this, "Browser ID: " + browserInfo.ToString(), "Process ID");
-            System::UInt32 browserInfo = this->webView->CoreWebView2->BrowserProcessId;
+            System::UInt32 browserInfo = this->webView2Control->CoreWebView2->BrowserProcessId;
             MessageBox::Show("Browser ID: " + browserInfo, "Process ID");
         }
     }
 
     void Form1::crashBrowserProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->CoreWebView2->Navigate("edge://inducebrowsercrashforrealz");
+            this->webView2Control->CoreWebView2->Navigate("edge://inducebrowsercrashforrealz");
         }
     }
 
     void Form1::crashRendererProcessToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->CoreWebView2->CallDevToolsProtocolMethodAsync("Page.crash", "{}");
+            this->webView2Control->CoreWebView2->CallDevToolsProtocolMethodAsync("Page.crash", "{}");
         }
     }
 
     void Form1::showPerformanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             //System::UInt32 processId = WebViewEnvironment->GetProcessInfos();
-            auto processInfoList = this->webView->CoreWebView2->Environment->GetProcessInfos();
+            auto processInfoList = this->webView2Control->CoreWebView2->Environment->GetProcessInfos();
             System::UInt32 processListCount = processInfoList->Count;
             String^ message;
             if (processListCount == 0)
@@ -982,35 +1140,35 @@ namespace WebView2CppCliBrowser {
     // Control 選單事件
     void Form1::acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             bool enabled = this->acceleratorKeysToolStripMenuItem->Checked;
             // 設定快速鍵啟用狀態
-            this->webView->CoreWebView2->Settings->AreDefaultContextMenusEnabled = enabled;
-            this->webView->CoreWebView2->Settings->AreDevToolsEnabled = enabled;
+            this->webView2Control->CoreWebView2->Settings->AreDefaultContextMenusEnabled = enabled;
+            this->webView2Control->CoreWebView2->Settings->AreDevToolsEnabled = enabled;
         }
     }
 
     void Form1::allowExternalDropToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        this->webView->AllowExternalDrop = this->allowExternalDropToolStripMenuItem->Checked;
+        this->webView2Control->AllowExternalDrop = this->allowExternalDropToolStripMenuItem->Checked;
     }
 
     // View 選單事件
     void Form1::zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            double currentZoom = this->webView->ZoomFactor;
+            double currentZoom = this->webView2Control->ZoomFactor;
             SetZoomLevel(Math::Min(currentZoom * 1.25, 3.0));
         }
     }
 
     void Form1::zoomOutToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            double currentZoom = this->webView->ZoomFactor;
+            double currentZoom = this->webView2Control->ZoomFactor;
             SetZoomLevel(Math::Max(currentZoom * 0.8, 0.25));
         }
     }
@@ -1049,7 +1207,7 @@ namespace WebView2CppCliBrowser {
     // Clear Browsing Data 功能
     void Form1::clearBrowsingDataToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             //try
             //{
@@ -1095,7 +1253,7 @@ namespace WebView2CppCliBrowser {
 
     void Form1::InvokeShowDOMContentLoaded()
     {
-        this->statusLabel->Text = "DOM Content Loaded for: " + this->webView->Source->Host;
+        this->statusLabel->Text = "DOM Content Loaded for: " + this->webView2Control->Source->Host;
     }
 
     // Web Message 功能
@@ -1116,10 +1274,10 @@ namespace WebView2CppCliBrowser {
     // Authentication 功能
     void Form1::authenticationToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             // 註冊基本驗證事件
-            this->webView->CoreWebView2->BasicAuthenticationRequested += gcnew EventHandler<CoreWebView2BasicAuthenticationRequestedEventArgs^>(this, &Form1::WebView_BasicAuthenticationRequested);
+            this->webView2Control->CoreWebView2->BasicAuthenticationRequested += gcnew EventHandler<CoreWebView2BasicAuthenticationRequestedEventArgs^>(this, &Form1::WebView_BasicAuthenticationRequested);
 
             MessageBox::Show(
                 "Basic Authentication handler has been registered.\n" +
@@ -1150,10 +1308,10 @@ namespace WebView2CppCliBrowser {
     // Client Certificate Request 功能
     void Form1::clientCertificateRequestToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             // 註冊客戶端證書請求事件
-            this->webView->CoreWebView2->ClientCertificateRequested += gcnew EventHandler<CoreWebView2ClientCertificateRequestedEventArgs^>(this, &Form1::WebView_ClientCertificateRequested);
+            this->webView2Control->CoreWebView2->ClientCertificateRequested += gcnew EventHandler<CoreWebView2ClientCertificateRequestedEventArgs^>(this, &Form1::WebView_ClientCertificateRequested);
 
             MessageBox::Show(
                 "Client Certificate handler has been registered.\n" +
@@ -1193,7 +1351,7 @@ namespace WebView2CppCliBrowser {
 // 使用 Dictionary 作為主機物件
     void Form1::addRemoteObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             try
             {
@@ -1203,7 +1361,7 @@ namespace WebView2CppCliBrowser {
                 hostDict["MessageCount"] = 0;
 
                 // 添加到 WebView2
-                this->webView->CoreWebView2->AddHostObjectToScript("hostData", hostDict);
+                this->webView2Control->CoreWebView2->AddHostObjectToScript("hostData", hostDict);
 
                 String^ script =
                     "try {" +
@@ -1218,7 +1376,7 @@ namespace WebView2CppCliBrowser {
                     "  console.error('Error with host data:', e);" +
                     "}";
 
-                this->webView->CoreWebView2->ExecuteScriptAsync(script);
+                this->webView2Control->CoreWebView2->ExecuteScriptAsync(script);
 
                 MessageBox::Show(
                     "Host data dictionary has been added to the script context.\n" +
@@ -1243,10 +1401,10 @@ namespace WebView2CppCliBrowser {
     // DOM Content Loaded 功能
     void Form1::domContentLoadedToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             // 註冊 DOM 載入完成事件
-            this->webView->CoreWebView2->DOMContentLoaded += gcnew EventHandler<CoreWebView2DOMContentLoadedEventArgs^>(this, &Form1::WebView_DOMContentLoaded);
+            this->webView2Control->CoreWebView2->DOMContentLoaded += gcnew EventHandler<CoreWebView2DOMContentLoadedEventArgs^>(this, &Form1::WebView_DOMContentLoaded);
 
             MessageBox::Show(
                 "DOM Content Loaded handler has been registered.\n" +
@@ -1261,7 +1419,7 @@ namespace WebView2CppCliBrowser {
 // 使用字串格式的額外標頭
     void Form1::navigateWithWebResourceRequestToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             String^ url = ShowInputDialog("Enter URL:", "Navigate with WebResourceRequest", "https://www.microsoft.com");
 
@@ -1277,10 +1435,10 @@ namespace WebView2CppCliBrowser {
                         "Accept-Language: en-US,en;q=0.9";
 
                     // 將標頭字串提供給 CreateWebResourceRequest
-                    auto environment = this->webView->CoreWebView2->Environment;
+                    auto environment = this->webView2Control->CoreWebView2->Environment;
                     auto request = environment->CreateWebResourceRequest(url, "GET", nullptr, additionalHeaders);
 
-                    this->webView->CoreWebView2->NavigateWithWebResourceRequest(request);
+                    this->webView2Control->CoreWebView2->NavigateWithWebResourceRequest(request);
                 }
                 catch (System::Exception^ ex)
                 {
@@ -1296,12 +1454,12 @@ namespace WebView2CppCliBrowser {
     // Cookie Management 功能
     void Form1::cookieManagementToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             try
             {
                 // 確保 CookieManager 可用
-                if (this->webView->CoreWebView2->CookieManager == nullptr)
+                if (this->webView2Control->CoreWebView2->CookieManager == nullptr)
                 {
                     MessageBox::Show("CookieManager is not available.", 
                                    "Error", 
@@ -1311,14 +1469,14 @@ namespace WebView2CppCliBrowser {
                 }
                 
                 // 使用目前的網頁 URI
-                System::String^ uri = this->webView->Source->AbsoluteUri;
+                System::String^ uri = this->webView2Control->Source->AbsoluteUri;
                 if (String::IsNullOrEmpty(uri) || uri->StartsWith("about:"))
                 {
                     uri = "https://www.example.com";
                 }
                 
                 // 執行非同步作業並等待結果
-                auto task = this->webView->CoreWebView2->CookieManager->GetCookiesAsync(uri);
+                auto task = this->webView2Control->CoreWebView2->CookieManager->GetCookiesAsync(uri);
                 
                 // 使用 Wait 等待完成後處理
                 task->Wait();
@@ -1435,10 +1593,10 @@ namespace WebView2CppCliBrowser {
     // Web Message 功能
     void Form1::webMessageToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             // 註冊 Web 訊息接收事件
-            this->webView->CoreWebView2->WebMessageReceived += gcnew EventHandler<CoreWebView2WebMessageReceivedEventArgs^>(this, &Form1::WebView_WebMessageReceived);
+            this->webView2Control->CoreWebView2->WebMessageReceived += gcnew EventHandler<CoreWebView2WebMessageReceivedEventArgs^>(this, &Form1::WebView_WebMessageReceived);
 
             // 注入 JavaScript 來設定訊息傳送
             String^ script =
@@ -1449,8 +1607,8 @@ namespace WebView2CppCliBrowser {
                 "  console.log('sendMessageToHost function added');" +
                 "}";
 
-            this->webView->CoreWebView2->AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext::All);
-            this->webView->CoreWebView2->ExecuteScriptAsync(script);
+            this->webView2Control->CoreWebView2->AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext::All);
+            this->webView2Control->CoreWebView2->ExecuteScriptAsync(script);
 
             MessageBox::Show(
                 "Web Message handler has been registered.\n" +
@@ -1463,31 +1621,31 @@ namespace WebView2CppCliBrowser {
 
     void Form1::openWebView2DevToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->CoreWebView2->OpenDevToolsWindow();
+            this->webView2Control->CoreWebView2->OpenDevToolsWindow();
         }
     }
 
     void Form1::devToolsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->CoreWebView2->OpenDevToolsWindow();
+            this->webView2Control->CoreWebView2->OpenDevToolsWindow();
         }
     }
 
     void Form1::viewSourceToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            String^ currentUrl = this->webView->Source->AbsoluteUri;
+            String^ currentUrl = this->webView2Control->Source->AbsoluteUri;
             // 這裡可以選擇在新視窗中開啟原始碼，或者顯示在訊息框中
             // 例如：MessageBox::Show(currentUrl, "View Source", MessageBoxButtons::OK, MessageBoxIcon::Information);
             // 或者在新視窗中導航到 view-source:URL
-            if (this->webView->CoreWebView2 != nullptr)
+            if (this->webView2Control->CoreWebView2 != nullptr)
             {
-                this->webView->CoreWebView2->Navigate("view-source:" + currentUrl);
+                this->webView2Control->CoreWebView2->Navigate("view-source:" + currentUrl);
             }
         }
     }
@@ -1501,9 +1659,9 @@ namespace WebView2CppCliBrowser {
     }
 
     // Script 選單事件
-    void Form1::injectScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    void Form1::injectScriptMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             String^ script = ShowInputDialog(
                 "Enter JavaScript code to inject:",
@@ -1512,14 +1670,26 @@ namespace WebView2CppCliBrowser {
 
             if (!String::IsNullOrEmpty(script))
             {
-                this->webView->CoreWebView2->ExecuteScriptAsync(script);
+                this->webView2Control->CoreWebView2->ExecuteScriptAsync(script);
             }
         }
     }
 
+    void Form1::OnScriptExecuted(Task<String^>^ task)
+    {
+        if (task->IsCompleted && !task->IsFaulted)
+        {
+            String^ result = task->Result;
+            if (!String::IsNullOrEmpty(result) && result != "null")
+            {
+                // 在UI線程中顯示結果
+                this->Invoke(gcnew Action<String^>(this, &Form1::ShowScriptResult), result);
+            }
+        }
+    }
     void Form1::executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             String^ script = ShowInputDialog(
                 "Enter JavaScript to execute:",
@@ -1529,7 +1699,7 @@ namespace WebView2CppCliBrowser {
             if (!String::IsNullOrEmpty(script))
             {
                 // 執行腳本並處理結果
-                auto task = this->webView->CoreWebView2->ExecuteScriptAsync(script);
+                auto task = this->webView2Control->CoreWebView2->ExecuteScriptAsync(script);
                 task->ContinueWith(gcnew System::Action<Task<String^>^>(this, &Form1::OnScriptExecuted));
             }
         }
@@ -1537,7 +1707,7 @@ namespace WebView2CppCliBrowser {
 
     void Form1::addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             String^ objectName = ShowInputDialog(
                 "Enter host object name:",
@@ -1555,9 +1725,9 @@ namespace WebView2CppCliBrowser {
     // Settings 選單事件
     void Form1::userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            String^ currentUA = this->webView->CoreWebView2->Settings->UserAgent;
+            String^ currentUA = this->webView2Control->CoreWebView2->Settings->UserAgent;
             if (String::IsNullOrEmpty(currentUA))
             {
                 currentUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
@@ -1570,7 +1740,7 @@ namespace WebView2CppCliBrowser {
 
             if (!String::IsNullOrEmpty(newUA))
             {
-                this->webView->CoreWebView2->Settings->UserAgent = newUA;
+                this->webView2Control->CoreWebView2->Settings->UserAgent = newUA;
                 MessageBox::Show("User Agent updated. Reload page to take effect.", "Information",
                     MessageBoxButtons::OK, MessageBoxIcon::Information);
             }
@@ -1579,7 +1749,7 @@ namespace WebView2CppCliBrowser {
 
     void Form1::cookieManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             MessageBox::Show("Cookie management functionality requires CookieManager API implementation", "Information",
                 MessageBoxButtons::OK, MessageBoxIcon::Information);
@@ -1588,7 +1758,7 @@ namespace WebView2CppCliBrowser {
 
     void Form1::clearCacheToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
             auto result = MessageBox::Show("Are you sure you want to clear all browsing data?", "Confirm",
                 MessageBoxButtons::YesNo, MessageBoxIcon::Question);
@@ -1601,7 +1771,7 @@ namespace WebView2CppCliBrowser {
                     CoreWebView2BrowsingDataKinds::Cookies |
                     CoreWebView2BrowsingDataKinds::DiskCache;
 
-                this->webView->CoreWebView2->Profile->ClearBrowsingDataAsync(kinds);
+                this->webView2Control->CoreWebView2->Profile->ClearBrowsingDataAsync(kinds);
                 MessageBox::Show("Browsing data cleared successfully", "Information",
                     MessageBoxButtons::OK, MessageBoxIcon::Information);
             }
@@ -1611,12 +1781,12 @@ namespace WebView2CppCliBrowser {
     // Toggle Visibility 功能實作
     void Form1::toggleVisibilityToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView != nullptr)
+        if (this->webView2Control != nullptr)
         {
             bool isVisible = this->toggleVisibilityToolStripMenuItem->Checked;
 
             // 控制 WebView2 的可見性
-            this->webView->Visible = isVisible;
+            this->webView2Control->Visible = isVisible;
 
             // 更新狀態列訊息
             if (this->statusLabel != nullptr)
@@ -1629,16 +1799,16 @@ namespace WebView2CppCliBrowser {
     // 輔助方法
     void Form1::SetZoomLevel(double zoomLevel)
     {
-        if (this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->ZoomFactor = zoomLevel;
+            this->webView2Control->ZoomFactor = zoomLevel;
             UpdateZoomMenuItems(zoomLevel);
         }
     }
 
     void Form1::SetBackgroundColor(System::Drawing::Color color)
     {
-        this->webView->DefaultBackgroundColor = color;
+        this->webView2Control->DefaultBackgroundColor = color;
     }
 
     void Form1::UpdateZoomMenuItems(double currentZoom)
@@ -1661,28 +1831,17 @@ namespace WebView2CppCliBrowser {
         return nullptr;
     }
 
-    void Form1::OnScriptExecuted(Task<String^>^ task)
-    {
-        if (task->IsCompleted && !task->IsFaulted)
-        {
-            String^ result = task->Result;
-            if (!String::IsNullOrEmpty(result) && result != "null")
-            {
-                // 在UI線程中顯示結果
-                this->Invoke(gcnew Action<String^>(this, &Form1::ShowScriptResult), result);
-            }
-        }
-    }
+
 
     // Audio 選單事件處理
     void Form1::toggleMuteStateToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        if (this->webView != nullptr && this->webView->CoreWebView2 != nullptr)
+        if (this->webView2Control != nullptr && this->webView2Control->CoreWebView2 != nullptr)
         {
-            this->webView->CoreWebView2->IsMuted = !this->webView->CoreWebView2->IsMuted;
+            this->webView2Control->CoreWebView2->IsMuted = !this->webView2Control->CoreWebView2->IsMuted;
 
             MessageBox::Show(
-                this->webView->CoreWebView2->IsMuted ? "Mute state will be enabled" : "Mute state will be disabled",
+                this->webView2Control->CoreWebView2->IsMuted ? "Mute state will be enabled" : "Mute state will be disabled",
                 "Mute",
                 MessageBoxButtons::OK,
                 MessageBoxIcon::Information
