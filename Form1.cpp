@@ -66,9 +66,101 @@ namespace WebView2CppCliBrowser {
         this->Close();
     }
 
+    // NewWindowOptionsDialog 實現
+    NewWindowOptionsDialog::NewWindowOptionsDialog()
+    {
+        InitializeComponents();
+    }
+
+    void NewWindowOptionsDialog::InitializeComponents()
+    {
+        this->Text = "New Window Options";
+        this->Size = System::Drawing::Size(400, 250);
+        this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedDialog;
+        this->MaximizeBox = false;
+        this->StartPosition = FormStartPosition::CenterParent;
+
+        // 控制項
+        inPrivateCheckBox = gcnew CheckBox();
+        inPrivateCheckBox->Text = "InPrivate";
+        inPrivateCheckBox->Location = Point(12, 12);
+
+        Label^ userDataLabel = gcnew Label();
+        userDataLabel->Text = "User Data Folder (empty for default):";
+        userDataLabel->Location = Point(12, 40);
+        userDataLabel->AutoSize = true;
+
+        userDataFolderTextBox = gcnew TextBox();
+        userDataFolderTextBox->Location = Point(12, 60);
+        userDataFolderTextBox->Size = System::Drawing::Size(280, 20);
+
+        selectFolderButton = gcnew Button();
+        selectFolderButton->Text = "...";
+        selectFolderButton->Location = Point(300, 59);
+        selectFolderButton->Size = System::Drawing::Size(30, 23);
+
+        Label^ langLabel = gcnew Label();
+        langLabel->Text = "Language:";
+        langLabel->Location = Point(12, 90);
+        languageTextBox = gcnew TextBox();
+        languageTextBox->Location = Point(100, 90);
+
+        Label^ profileLabel = gcnew Label();
+        profileLabel->Text = "Profile Name:";
+        profileLabel->Location = Point(12, 120);
+        profileNameTextBox = gcnew TextBox();
+        profileNameTextBox->Location = Point(100, 120);
+
+        okButton = gcnew Button();
+        okButton->Text = "OK";
+        okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
+        okButton->Location = Point(217, 170);
+
+        cancelButton = gcnew Button();
+        cancelButton->Text = "Cancel";
+        cancelButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+        cancelButton->Location = Point(297, 170);
+
+        // 加入控制項
+        this->Controls->AddRange(gcnew array<Control^>{ inPrivateCheckBox, userDataLabel, userDataFolderTextBox, selectFolderButton, langLabel, languageTextBox, profileLabel, profileNameTextBox, okButton, cancelButton });
+        this->AcceptButton = okButton;
+        this->CancelButton = cancelButton;
+
+        // 事件
+        okButton->Click += gcnew EventHandler(this, &NewWindowOptionsDialog::okButton_Click);
+        cancelButton->Click += gcnew EventHandler(this, &NewWindowOptionsDialog::cancelButton_Click);
+        selectFolderButton->Click += gcnew EventHandler(this, &NewWindowOptionsDialog::selectFolderButton_Click);
+    }
+
+    void NewWindowOptionsDialog::okButton_Click(Object^ sender, EventArgs^ e)
+    {
+        this->IsInPrivate = inPrivateCheckBox->Checked;
+        this->UserDataFolder = userDataFolderTextBox->Text;
+        this->Language = languageTextBox->Text;
+        this->ProfileName = profileNameTextBox->Text;
+        this->DialogResult = System::Windows::Forms::DialogResult::OK;
+        this->Close();
+    }
+
+    void NewWindowOptionsDialog::cancelButton_Click(Object^ sender, EventArgs^ e)
+    {
+        this->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+        this->Close();
+    }
+
+    void NewWindowOptionsDialog::selectFolderButton_Click(Object^ sender, EventArgs^ e)
+    {
+        FolderBrowserDialog^ dialog = gcnew FolderBrowserDialog();
+        if (dialog->ShowDialog() == System::Windows::Forms::DialogResult::OK)
+        {
+            userDataFolderTextBox->Text = dialog->SelectedPath;
+        }
+    }
+
     // Form1 實現
     Form1::Form1(void)
     {
+        m_creationProperties = nullptr;
         InitializeComponent();
         InitializeAsync();
         // 創建主機物件實例
@@ -96,6 +188,8 @@ namespace WebView2CppCliBrowser {
         this->newWindowToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::newWindowToolStripMenuItem_Click);
         // Window 選單事件
         this->closeWebViewToolStripMenuItem->Click += gcnew System::EventHandler(this, &Form1::closeWebViewToolStripMenuItem_Click);
+        this->newWindowWithOptionsToolStripMenuItem->Click += gcnew System::EventHandler(this, &Form1::newWindowWithOptionsToolStripMenuItem_Click);
+        this->createNewThreadToolStripMenuItem->Click += gcnew System::EventHandler(this, &Form1::createNewThreadToolStripMenuItem_Click);
         this->createWebViewToolStripMenuItem->Click += gcnew System::EventHandler(this, &Form1::createWebViewToolStripMenuItem_Click);
 
         this->printToPDFPortraitToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::printToPDFPortraitToolStripMenuItem_Click);
@@ -157,6 +251,20 @@ namespace WebView2CppCliBrowser {
         this->crashBrowserProcessMenuItem->Click += gcnew EventHandler(this, &Form1::crashBrowserProcessToolStripMenuItem_Click);
         this->crashRendererProcessMenuItem->Click += gcnew EventHandler(this, &Form1::crashRendererProcessToolStripMenuItem_Click);
         this->showPerformanceInfoMenuItem->Click += gcnew EventHandler(this, &Form1::showPerformanceInfoToolStripMenuItem_Click);
+    }
+
+    void Form1::RunNewFormInThread()
+    {
+        Application::EnableVisualStyles();
+        Application::SetCompatibleTextRenderingDefault(false);
+        Application::Run(gcnew Form1());
+    }
+
+    Form1::Form1(CoreWebView2CreationProperties^ creationProperties)
+    {
+        m_creationProperties = creationProperties;
+        InitializeComponent();
+        InitializeAsync();
     }
 
     Form1::~Form1()
@@ -221,6 +329,8 @@ namespace WebView2CppCliBrowser {
         this->newWindowToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->closeWebViewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->createWebViewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->newWindowWithOptionsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->createNewThreadToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->settingsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->scriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -388,10 +498,12 @@ namespace WebView2CppCliBrowser {
         // 
         // windowToolStripMenuItem
         // 
-        this->windowToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
+        this->windowToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->closeWebViewToolStripMenuItem,
             this->createWebViewToolStripMenuItem,
             this->newWindowToolStripMenuItem,
+            this->newWindowWithOptionsToolStripMenuItem,
+            this->createNewThreadToolStripMenuItem
         });
         this->windowToolStripMenuItem->Name = L"windowToolStripMenuItem";
         this->windowToolStripMenuItem->Size = System::Drawing::Size(63, 20);
@@ -413,6 +525,16 @@ namespace WebView2CppCliBrowser {
         this->createWebViewToolStripMenuItem->Name = L"CreateWebViewToolStripMenuItem";
         this->createWebViewToolStripMenuItem->Text = L"Create WebView";
         this->createWebViewToolStripMenuItem->Enabled = false;
+        // 
+        // newWindowWithOptionsToolStripMenuItem
+        // 
+        this->newWindowWithOptionsToolStripMenuItem->Name = L"newWindowWithOptionsToolStripMenuItem";
+        this->newWindowWithOptionsToolStripMenuItem->Text = L"Create New Window With Options";
+        // 
+        // createNewThreadToolStripMenuItem
+        // 
+        this->createNewThreadToolStripMenuItem->Name = L"createNewThreadToolStripMenuItem";
+        this->createNewThreadToolStripMenuItem->Text = L"Create New Thread";
 
         this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->controlToolStripMenuItem,
@@ -902,6 +1024,42 @@ namespace WebView2CppCliBrowser {
 
         this->createWebViewToolStripMenuItem->Enabled = false;
     }
+
+    void Form1::newWindowWithOptionsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        NewWindowOptionsDialog^ dialog = gcnew NewWindowOptionsDialog();
+        if (dialog->ShowDialog(this) == System::Windows::Forms::DialogResult::OK)
+        {
+            CoreWebView2CreationProperties^ creationProperties = gcnew CoreWebView2CreationProperties();
+            creationProperties->IsInPrivateModeEnabled = dialog->IsInPrivate;
+
+            if (!String::IsNullOrEmpty(dialog->UserDataFolder))
+            {
+                creationProperties->UserDataFolder = dialog->UserDataFolder;
+            }
+            if (!String::IsNullOrEmpty(dialog->Language))
+            {
+                creationProperties->Language = dialog->Language;
+            }
+            if (!String::IsNullOrEmpty(dialog->ProfileName))
+            {
+                creationProperties->ProfileName = dialog->ProfileName;
+            }
+
+            // 使用新的建構函式建立 Form1
+            Form1^ newForm = gcnew Form1(creationProperties);
+            newForm->Show();
+        }
+    }
+
+    void Form1::createNewThreadToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        // 在新執行緒中建立並執行新表單
+        System::Threading::Thread^ newThread = gcnew System::Threading::Thread(gcnew System::Threading::ThreadStart(&Form1::RunNewFormInThread));
+        newThread->SetApartmentState(System::Threading::ApartmentState::STA); // 對於 WinForms 必須是單一執行緒公寓
+        newThread->Start();
+    }
+
 
     // 輔助方法：強制關閉進程
     void Form1::EnsureProcessIsClose(unsigned int pid)

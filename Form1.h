@@ -50,10 +50,38 @@ namespace WebView2CppCliBrowser {
     }
     };
 
+    // 新增的 NewWindowOptionsDialog 類別定義
+    public ref class NewWindowOptionsDialog : public Form
+    {
+    public:
+        property bool IsInPrivate;
+        property String^ UserDataFolder;
+        property String^ Language;
+        property String^ ProfileName;
+
+        NewWindowOptionsDialog();
+
+    private:
+        CheckBox^ inPrivateCheckBox;
+        TextBox^ userDataFolderTextBox;
+        Button^ selectFolderButton;
+        TextBox^ languageTextBox;
+        TextBox^ profileNameTextBox;
+        Button^ okButton;
+        Button^ cancelButton;
+
+        void InitializeComponents();
+        void okButton_Click(Object^ sender, EventArgs^ e);
+        void cancelButton_Click(Object^ sender, EventArgs^ e);
+        void selectFolderButton_Click(Object^ sender, EventArgs^ e);
+    };
+
     public ref class Form1 : public System::Windows::Forms::Form
     {
     public:
         Form1(void);
+        static void RunNewFormInThread();
+        Form1(CoreWebView2CreationProperties^ creationProperties);
 
     protected:
         ~Form1();
@@ -61,6 +89,7 @@ namespace WebView2CppCliBrowser {
     private:
         System::ComponentModel::Container^ components;
         //HostObject^ hostObject;
+        CoreWebView2CreationProperties^ m_creationProperties;
 
         // WebView2 控制項
         Microsoft::Web::WebView2::WinForms::WebView2^ webView2Control;
@@ -103,6 +132,8 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ newWindowToolStripMenuItem;
         ToolStripMenuItem^ closeWebViewToolStripMenuItem;
         ToolStripMenuItem^ createWebViewToolStripMenuItem;
+        ToolStripMenuItem^ newWindowWithOptionsToolStripMenuItem;
+        ToolStripMenuItem^ createNewThreadToolStripMenuItem;
 
         // Settings 選單
         ToolStripMenuItem^ settingsToolStripMenuItem;
@@ -191,6 +222,8 @@ namespace WebView2CppCliBrowser {
         void printToPDFLandscapeToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void closeWebViewToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void createWebViewToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void newWindowWithOptionsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void createNewThreadToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void EnsureProcessIsClose(unsigned int pid);  // 強制關閉進程的方法
         void HandleResize();  // 調整控制項大小的方法
 
