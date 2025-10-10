@@ -160,6 +160,7 @@ namespace WebView2CppCliBrowser {
     // Form1 實現
     Form1::Form1(void)
     {
+        m_isCustomCertificateHandlingEnabled = false;
         m_creationProperties = nullptr;
         InitializeComponent();
         InitializeAsync();
@@ -200,6 +201,9 @@ namespace WebView2CppCliBrowser {
         // Control 選單事件
         this->acceleratorKeysToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::acceleratorKeysToolStripMenuItem_Click);
         this->allowExternalDropMenuItem->Click += gcnew EventHandler(this, &Form1::allowExternalDropMenuItem_Click);
+        this->toggleDefaultScriptDialogsMenuItem->Click += gcnew EventHandler(this, &Form1::toggleDefaultScriptDialogsMenuItem_Click);
+        this->toggleCustomServerCertificateSupportToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleCustomServerCertificateSupportToolStripMenuItem_Click);
+        this->clearServerCertificateErrorActionsToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearServerCertificateErrorActionsToolStripMenuItem_Click);
 
         // View 選單事件
         this->zoomInToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::zoomInToolStripMenuItem_Click);
@@ -290,17 +294,50 @@ namespace WebView2CppCliBrowser {
         }
     }
 
-    void Form1::serverCertificateErrorToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    void Form1::toggleCustomServerCertificateSupportToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        m_isCustomCertificateHandlingEnabled = toggleCustomServerCertificateSupportToolStripMenuItem->Checked;
+        MessageBox::Show(this,
+            "Custom certificate handling is now " +
+            (m_isCustomCertificateHandlingEnabled ? "enabled." : "disabled."),
+            "Server Certificate Error Handling");
+    }
+
+    void Form1::clearServerCertificateErrorActionsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            MessageBox::Show(
-                "Server Certificate Error handling demonstration.\n\n" +
-                "This would typically handle SSL certificate validation errors\n" +
-                "and allow users to proceed with invalid certificates.",
-                "Server Certificate Error",
-                MessageBoxButtons::OK,
-                MessageBoxIcon::Information);
+            try
+            {
+                auto task = this->webView2Control->CoreWebView2->ClearServerCertificateErrorActionsAsync();                
+                task->ContinueWith(gcnew Action<Task^>(this, &Form1::OnClearServerCertificateErrorActionsCompleted));
+            }
+            catch (Exception^ ex)
+            {
+                MessageBox::Show("Failed to clear server certificate error actions: " + ex->Message, "Error");
+            }
+        }
+    }
+
+    void Form1::OnClearServerCertificateErrorActionsCompleted(Task^ completedTask)
+    {
+        // 使用 BeginInvoke 將操作封送到 UI 執行緒，並將 completedTask 作為參數傳遞
+        this->BeginInvoke(
+            gcnew Action<Object^>(this, &Form1::InvokeShowClearServerCertificateActionsResult),
+            completedTask
+        );
+    }
+
+    void Form1::InvokeShowClearServerCertificateActionsResult(Object^ taskObject)
+    {
+        Task^ completedTask = safe_cast<Task^>(taskObject);
+        if (completedTask->IsFaulted)
+        {
+            MessageBox::Show("Clearing server certificate error actions failed: " + completedTask->Exception->GetBaseException()->Message, "Error");
+        }
+        else
+        {
+            MessageBox::Show("Server certificate error actions cleared.", "Success");
         }
     }
 
@@ -352,6 +389,10 @@ namespace WebView2CppCliBrowser {
         this->allowExternalDropMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->toggleDefaultScriptDialogsMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->serverCertificateErrorToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->toggleCustomServerCertificateSupportToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->clearServerCertificateErrorActionsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->toggleCustomServerCertificateSupportToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->clearServerCertificateErrorActionsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->setUsersAgentMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->cookieManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->clearCacheToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -558,9 +599,9 @@ namespace WebView2CppCliBrowser {
         this->controlToolStripMenuItem->Name = L"controlToolStripMenuItem";
         this->controlToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->controlToolStripMenuItem->Text = L"Settings";
-        //
-        // acceleratorKeysEnabledToolStripMenuItem
-        //
+        // 
+        // acceleratorKeysToolStripMenuItem
+        // 
         this->acceleratorKeysToolStripMenuItem->CheckOnClick = true;
         this->acceleratorKeysToolStripMenuItem->Checked = true;
         this->acceleratorKeysToolStripMenuItem->Name = L"acceleratorKeysToolStripMenuItem";
@@ -574,11 +615,26 @@ namespace WebView2CppCliBrowser {
         this->allowExternalDropMenuItem->Checked = true;
         this->allowExternalDropMenuItem->CheckOnClick = true;
 
-
+        // 
+        // serverCertificateErrorToolStripMenuItem
+        // 
+        this->serverCertificateErrorToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
+            this->toggleCustomServerCertificateSupportToolStripMenuItem, this->clearServerCertificateErrorActionsToolStripMenuItem
+        });
         this->serverCertificateErrorToolStripMenuItem->Name = L"serverCertificateErrorToolStripMenuItem";
         this->serverCertificateErrorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->serverCertificateErrorToolStripMenuItem->Text = L"Server Certificate Error";
-        //
+        // 
+        // toggleCustomServerCertificateSupportToolStripMenuItem
+        // 
+        this->toggleCustomServerCertificateSupportToolStripMenuItem->Name = L"toggleCustomServerCertificateSupportToolStripMenuItem";
+        this->toggleCustomServerCertificateSupportToolStripMenuItem->Text = L"Toggle Custom Server Certificate Support";
+        this->toggleCustomServerCertificateSupportToolStripMenuItem->CheckOnClick = true;
+        // 
+        // clearServerCertificateErrorActionsToolStripMenuItem
+        // 
+        this->clearServerCertificateErrorActionsToolStripMenuItem->Name = L"clearServerCertificateErrorActionsToolStripMenuItem";
+        this->clearServerCertificateErrorActionsToolStripMenuItem->Text = L"Clear Server Certificate Error Actions";
         // setUsersAgentMenuItem
         //
         this->setUsersAgentMenuItem->Name = L"setUsersAgentMenuItem";
@@ -860,6 +916,7 @@ namespace WebView2CppCliBrowser {
             this->webView2Control->CoreWebView2->DocumentTitleChanged += gcnew EventHandler<Object^>(this, &Form1::WebView_DocumentTitleChanged);
             this->webView2Control->CoreWebView2->WindowCloseRequested += gcnew EventHandler<Object^>(this, &Form1::WebView_WindowCloseRequested);
             this->webView2Control->CoreWebView2->NewWindowRequested += gcnew EventHandler<CoreWebView2NewWindowRequestedEventArgs^>(this, &Form1::WebView_NewWindowRequested);
+            this->webView2Control->CoreWebView2->ServerCertificateErrorDetected += gcnew EventHandler<CoreWebView2ServerCertificateErrorDetectedEventArgs^>(this, &Form1::WebView_ServerCertificateErrorDetected);
 
             // 導航到預設頁面
             this->webView2Control->CoreWebView2->Navigate("https://appassets.example/AppStartPage.html");
@@ -893,6 +950,38 @@ namespace WebView2CppCliBrowser {
         }
         UpdateNavButtons();
     }
+
+    void Form1::WebView_ServerCertificateErrorDetected(Object^ sender, CoreWebView2ServerCertificateErrorDetectedEventArgs^ e)
+    {
+        if (m_isCustomCertificateHandlingEnabled)
+        {
+            auto deferral = e->GetDeferral();
+
+            String^ message = "The server's certificate is not trusted.\n";
+            message += "Error status: " + e->ErrorStatus.ToString() + "\n";
+            message += "Request URI: " + e->RequestUri + "\n\n";
+            message += "Do you want to allow the connection?";
+
+            auto result = MessageBox::Show(this, message, "Certificate Error", MessageBoxButtons::YesNoCancel, MessageBoxIcon::Warning);
+
+            if (result == System::Windows::Forms::DialogResult::Yes)
+            {
+                e->Action = safe_cast<Microsoft::Web::WebView2::Core::CoreWebView2ServerCertificateErrorAction>(1); // Allow
+            }
+            else if (result == System::Windows::Forms::DialogResult::No)
+            {
+                e->Action = safe_cast<Microsoft::Web::WebView2::Core::CoreWebView2ServerCertificateErrorAction>(2); // Cancel
+            }
+            else // Cancel
+            {
+                e->Action = safe_cast<Microsoft::Web::WebView2::Core::CoreWebView2ServerCertificateErrorAction>(0); // Default
+            }
+
+            deferral->Complete();
+        }
+    }
+
+
 
     void Form1::WebView_SourceChanged(Object^ sender, CoreWebView2SourceChangedEventArgs^ e)
     {

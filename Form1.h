@@ -89,6 +89,7 @@ namespace WebView2CppCliBrowser {
     private:
         System::ComponentModel::Container^ components;
         //HostObject^ hostObject;
+        bool m_isCustomCertificateHandlingEnabled;
         CoreWebView2CreationProperties^ m_creationProperties;
 
         // WebView2 控制項
@@ -147,6 +148,8 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ allowExternalDropMenuItem;
         ToolStripMenuItem^ toggleDefaultScriptDialogsMenuItem;
         ToolStripMenuItem^ serverCertificateErrorToolStripMenuItem;
+        ToolStripMenuItem^ toggleCustomServerCertificateSupportToolStripMenuItem;
+        ToolStripMenuItem^ clearServerCertificateErrorActionsToolStripMenuItem;
 
         // View 選單
         ToolStripMenuItem^ viewToolStripMenuItem;
@@ -204,6 +207,7 @@ namespace WebView2CppCliBrowser {
         void WebView_CoreWebView2InitializationCompleted(Object^ sender, CoreWebView2InitializationCompletedEventArgs^ e);
         void WebView_NavigationStarting(Object^ sender, CoreWebView2NavigationStartingEventArgs^ e);
         void WebView_NavigationCompleted(Object^ sender, CoreWebView2NavigationCompletedEventArgs^ e);
+        void WebView_ServerCertificateErrorDetected(Object^ sender, CoreWebView2ServerCertificateErrorDetectedEventArgs^ e);
         void WebView_SourceChanged(Object^ sender, CoreWebView2SourceChangedEventArgs^ e);
         void WebView_DocumentTitleChanged(Object^ sender, Object^ e);
         void WebView_WindowCloseRequested(Object^ sender, Object^ e);
@@ -238,7 +242,8 @@ namespace WebView2CppCliBrowser {
         void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void allowExternalDropMenuItem_Click(Object^ sender, EventArgs^ e);
         void toggleDefaultScriptDialogsMenuItem_Click(Object^ sender, EventArgs^ e);
-        void serverCertificateErrorToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void toggleCustomServerCertificateSupportToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void clearServerCertificateErrorActionsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
         void zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void zoomOutToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
@@ -277,6 +282,8 @@ namespace WebView2CppCliBrowser {
 
         // 添加缺少的方法宣告到 Form1.h
         void OnClearBrowsingDataCompleted(Task^ task);
+        void OnClearServerCertificateErrorActionsCompleted(Task^ task);
+        void InvokeShowClearServerCertificateActionsResult(Object^ taskObject);
 
         void injectScriptMenuItem_Click(Object^ sender, EventArgs^ e);
         void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
