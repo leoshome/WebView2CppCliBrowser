@@ -76,6 +76,22 @@ namespace WebView2CppCliBrowser {
         void selectFolderButton_Click(Object^ sender, EventArgs^ e);
     };
 
+    // Forward declaration of Form1 is needed because FrameScriptInjector uses it.
+    ref class Form1;
+
+    // 輔助類別，用於處理非同步的框架腳本注入
+    ref class FrameScriptInjector;
+
+    private ref class FrameScriptInjector
+    {
+    public:
+        Form1^ parentForm;
+        String^ scriptToInject;
+
+        void OnGetFrameTreeCompleted(Task<String^>^ completedTask);
+        void InvokeShowFrameInjectionResult(Object^ taskObject);
+    };
+
     public ref class Form1 : public System::Windows::Forms::Form
     {
     public:
@@ -173,6 +189,7 @@ namespace WebView2CppCliBrowser {
         // Script 選單
         ToolStripMenuItem^ scriptToolStripMenuItem;
         ToolStripMenuItem^ injectScriptMenuItem;
+        ToolStripMenuItem^ injectScriptIntoFrameMenuItem;
         ToolStripMenuItem^ addHostObjectToolStripMenuItem;
 
         // Scenario 選單
@@ -285,6 +302,7 @@ namespace WebView2CppCliBrowser {
         void InvokeShowClearServerCertificateActionsResult(Object^ taskObject);
 
         void injectScriptMenuItem_Click(Object^ sender, EventArgs^ e);
+        void injectScriptIntoFrameMenuItem_Click(Object^ sender, EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
         void setUsersAgentMenuItem_Click(Object^ sender, EventArgs^ e);

@@ -157,6 +157,75 @@ namespace WebView2CppCliBrowser {
         }
     }
 
+    // FrameScriptInjector 實現
+    void FrameScriptInjector::OnGetFrameTreeCompleted(Task<String^>^ completedTask)
+    {
+        // 使用 BeginInvoke 將操作封送到 UI 執行緒，並將 completedTask 作為參數傳遞
+        parentForm->BeginInvoke(
+            gcnew Action<Object^>(this, &FrameScriptInjector::InvokeShowFrameInjectionResult),
+            completedTask
+        );
+    }
+
+    void FrameScriptInjector::InvokeShowFrameInjectionResult(Object^ taskObject)
+    {
+        Task<String^>^ completedTask = safe_cast<Task<String^>^>(taskObject);
+
+        if (completedTask->IsFaulted)
+        {
+            MessageBox::Show(parentForm, "Failed to get frames: " + completedTask->Exception->GetBaseException()->Message, "Error");
+            return;
+        }
+
+        String^ frameTreeJson = completedTask->Result;
+
+        // 簡易解析 JSON 以找到第一個子框架的 ID
+        // 注意：這是一個非常基礎的解析，僅用於演示。
+        // 一個更完整的實現會彈出一個對話框讓使用者選擇。
+        String^ frameId = nullptr;
+        int childFramesIndex = frameTreeJson->IndexOf("\"childFrames\":[");
+        if (childFramesIndex != -1)
+        {
+            // 尋找第一個 "id"
+            int idIndex = frameTreeJson->IndexOf("\"id\":\"", childFramesIndex);
+            if (idIndex != -1)
+            {
+                int idStartIndex = idIndex + 6; // Skip over "\"id\":\""
+                int idEndIndex = frameTreeJson->IndexOf("\"", idStartIndex);
+                if (idEndIndex != -1)
+                {
+                    frameId = frameTreeJson->Substring(idStartIndex, idEndIndex - idStartIndex);
+
+                    if (parentForm->WebViewControl != nullptr && parentForm->WebViewControl->CoreWebView2 != nullptr)
+                    {
+                        // 準備 DevTools Protocol 的參數
+                        // 我們需要使用 Runtime.evaluate 方法
+                        // JSON 參數格式: {"expression":"<script>", "contextId":<contextId>}
+                        // 為了簡化，我們假設 frameId 就是 contextId，這在很多情況下成立，但並非總是如此。
+                        // 一個更嚴謹的作法是先用 Page.getFrameTree 取得 frameId，再用 Runtime.executionContextCreated 事件或相關方法取得 contextId。
+                        // 這裡我們直接使用 frameId 作為 contextId 進行演示。
+
+                        // 轉義腳本中的引號和反斜線
+                        String^ escapedScript = scriptToInject->Replace("\\", "\\\\")->Replace("\"", "\\\"");
+
+                        // 建立 JSON 參數字串
+                        String^ paramsAsJson = "{\"expression\":\"" + escapedScript + "\", \"uniqueContextId\":\"" + frameId + "\"}";
+
+                        // 呼叫 DevTools Protocol 方法
+                        parentForm->WebViewControl->CoreWebView2->CallDevToolsProtocolMethodAsync("Runtime.evaluate", paramsAsJson);
+                        MessageBox::Show(parentForm, "Attempted to inject script into frame context: " + frameId, "Success");
+                    }
+                }
+                else { MessageBox::Show(parentForm, "Could not find a child frame to inject script into.", "Info"); }
+            }
+            else { MessageBox::Show(parentForm, "Could not find a child frame to inject script into.", "Info"); }
+        }
+        else
+        {
+            MessageBox::Show(parentForm, "No child frames found on the page.", "Info");
+        }
+    }
+
     // Form1 實現
     Form1::Form1(void)
     {
@@ -224,6 +293,7 @@ namespace WebView2CppCliBrowser {
         // Script 選單事件
         // injectScriptMenuItem
         this->injectScriptMenuItem->Click += gcnew EventHandler(this, &Form1::injectScriptMenuItem_Click);
+        this->injectScriptIntoFrameMenuItem->Click += gcnew EventHandler(this, &Form1::injectScriptIntoFrameMenuItem_Click);
         this->addHostObjectToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::addHostObjectToolStripMenuItem_Click);
 
         // Settings 選單事件
@@ -295,11 +365,23 @@ namespace WebView2CppCliBrowser {
 
     void Form1::toggleCustomServerCertificateSupportMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        m_isCustomCertificateHandlingEnabled = toggleCustomServerCertificateSupportMenuItem->Checked;
-        MessageBox::Show(this,
-            "Custom certificate handling is now " +
-            (m_isCustomCertificateHandlingEnabled ? "enabled." : "disabled."),
-            "Server Certificate Error Handling");
+        if (this->webView2Control != nullptr && this->webView2Control->CoreWebView2 != nullptr)
+        {
+            m_isCustomCertificateHandlingEnabled = toggleCustomServerCertificateSupportMenuItem->Checked;
+
+            if (m_isCustomCertificateHandlingEnabled)
+            {
+                this->webView2Control->CoreWebView2->ServerCertificateErrorDetected += gcnew EventHandler<CoreWebView2ServerCertificateErrorDetectedEventArgs^>(this, &Form1::WebView_ServerCertificateErrorDetected);
+            }
+            else
+            {
+                this->webView2Control->CoreWebView2->ServerCertificateErrorDetected -= gcnew EventHandler<CoreWebView2ServerCertificateErrorDetectedEventArgs^>(this, &Form1::WebView_ServerCertificateErrorDetected);
+            }
+
+            MessageBox::Show(this,
+                "Custom certificate handling is now " + (m_isCustomCertificateHandlingEnabled ? "enabled." : "disabled."),
+                "Server Certificate Error Handling");
+        }
     }
 
     void Form1::clearServerCertificateErrorActionsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
@@ -412,6 +494,7 @@ namespace WebView2CppCliBrowser {
         this->devToolsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->viewSourceToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->toggleVisibilityToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->injectScriptIntoFrameMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->injectScriptMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->addHostObjectToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->SuspendLayout();
@@ -736,26 +819,31 @@ namespace WebView2CppCliBrowser {
         this->toggleVisibilityToolStripMenuItem->Name = L"toggleVisibilityToolStripMenuItem";
         this->toggleVisibilityToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->toggleVisibilityToolStripMenuItem->Text = L"Toggle Visibility";
-
         this->viewSourceToolStripMenuItem->Name = L"viewSourceToolStripMenuItem";
         this->viewSourceToolStripMenuItem->ShortcutKeys = static_cast<System::Windows::Forms::Keys>((System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::U));
         this->viewSourceToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->viewSourceToolStripMenuItem->Text = L"View Source";
         //
         // scriptToolStripMenuItem
-        //
-        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
-            this->injectScriptMenuItem,
-            this->addHostObjectToolStripMenuItem
+        //        
+        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
+            this->injectScriptMenuItem, this->injectScriptIntoFrameMenuItem, this->addHostObjectToolStripMenuItem
         });
         this->scriptToolStripMenuItem->Name = L"scriptToolStripMenuItem";
+        this->scriptToolStripMenuItem->Size = System::Drawing::Size(49, 20);
         this->scriptToolStripMenuItem->Text = L"Script";
-        //
+        // 
         // injectScriptMenuItem
-        //
+        // 
         this->injectScriptMenuItem->Name = L"injectScriptMenuItem";
+        this->injectScriptMenuItem->Size = System::Drawing::Size(207, 22);
         this->injectScriptMenuItem->Text = L"Inject Script";
-
+        // 
+        // injectScriptIntoFrameMenuItem
+        // 
+        this->injectScriptIntoFrameMenuItem->Name = L"injectScriptIntoFrameMenuItem";
+        this->injectScriptIntoFrameMenuItem->Size = System::Drawing::Size(207, 22);
+        this->injectScriptIntoFrameMenuItem->Text = L"Inject Script Into Frame";
         this->addHostObjectToolStripMenuItem->Name = L"addHostObjectToolStripMenuItem";
         this->addHostObjectToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->addHostObjectToolStripMenuItem->Text = L"Add Host Object";
@@ -917,7 +1005,6 @@ namespace WebView2CppCliBrowser {
             this->webView2Control->CoreWebView2->DocumentTitleChanged += gcnew EventHandler<Object^>(this, &Form1::WebView_DocumentTitleChanged);
             this->webView2Control->CoreWebView2->WindowCloseRequested += gcnew EventHandler<Object^>(this, &Form1::WebView_WindowCloseRequested);
             this->webView2Control->CoreWebView2->NewWindowRequested += gcnew EventHandler<CoreWebView2NewWindowRequestedEventArgs^>(this, &Form1::WebView_NewWindowRequested);
-            this->webView2Control->CoreWebView2->ServerCertificateErrorDetected += gcnew EventHandler<CoreWebView2ServerCertificateErrorDetectedEventArgs^>(this, &Form1::WebView_ServerCertificateErrorDetected);
 
             // 導航到預設頁面
             this->webView2Control->CoreWebView2->Navigate("https://appassets.example/AppStartPage.html");
@@ -980,6 +1067,8 @@ namespace WebView2CppCliBrowser {
 
             deferral->Complete();
         }
+        // If m_isCustomCertificateHandlingEnabled is false, we do nothing,
+        // and the default behavior (blocking the navigation) will occur.
     }
 
 
@@ -1942,7 +2031,33 @@ namespace WebView2CppCliBrowser {
             }
         }
     }
-    
+
+    void Form1::injectScriptIntoFrameMenuItem_Click(Object^ sender, EventArgs^ e)
+    {
+        if (this->webView2Control == nullptr || this->webView2Control->CoreWebView2 == nullptr)
+        {
+            return;
+        }
+
+        String^ scriptToInject = ShowInputDialog(
+            "Enter JavaScript code to inject into a frame:",
+            "Inject Script Into Frame",
+            "alert('Hello from an injected script in a frame!');");
+
+        if (String::IsNullOrEmpty(scriptToInject))
+        {
+            return;
+        }
+
+        // 使用輔助類別來處理非同步回呼
+        FrameScriptInjector^ injector = gcnew FrameScriptInjector();
+        injector->parentForm = this;
+        injector->scriptToInject = scriptToInject;
+
+        auto task = this->webView2Control->CoreWebView2->CallDevToolsProtocolMethodAsync("Page.getFrameTree", "{}");
+        task->ContinueWith(gcnew Action<Task<String^>^>(injector, &FrameScriptInjector::OnGetFrameTreeCompleted));
+    }
+
     void Form1::OnScriptExecuted(Task<String^>^ task)
     {
         if (task->IsCompleted && !task->IsFaulted)
@@ -1954,7 +2069,7 @@ namespace WebView2CppCliBrowser {
                 this->Invoke(gcnew Action<String^>(this, &Form1::ShowScriptResult), result);
             }
         }
-    }    
+    }
 
     void Form1::addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
