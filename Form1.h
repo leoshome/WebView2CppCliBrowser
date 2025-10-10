@@ -148,8 +148,8 @@ namespace WebView2CppCliBrowser {
         ToolStripMenuItem^ allowExternalDropMenuItem;
         ToolStripMenuItem^ toggleDefaultScriptDialogsMenuItem;
         ToolStripMenuItem^ serverCertificateErrorToolStripMenuItem;
-        ToolStripMenuItem^ toggleCustomServerCertificateSupportToolStripMenuItem;
-        ToolStripMenuItem^ clearServerCertificateErrorActionsToolStripMenuItem;
+        ToolStripMenuItem^ toggleCustomServerCertificateSupportMenuItem;
+        ToolStripMenuItem^ clearServerCertificateErrorActionsMenuItem;
 
         // View 選單
         ToolStripMenuItem^ viewToolStripMenuItem;
@@ -173,7 +173,6 @@ namespace WebView2CppCliBrowser {
         // Script 選單
         ToolStripMenuItem^ scriptToolStripMenuItem;
         ToolStripMenuItem^ injectScriptMenuItem;
-        ToolStripMenuItem^ executeJavaScriptToolStripMenuItem;
         ToolStripMenuItem^ addHostObjectToolStripMenuItem;
 
         // Scenario 選單
@@ -242,7 +241,7 @@ namespace WebView2CppCliBrowser {
         void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void allowExternalDropMenuItem_Click(Object^ sender, EventArgs^ e);
         void toggleDefaultScriptDialogsMenuItem_Click(Object^ sender, EventArgs^ e);
-        void toggleCustomServerCertificateSupportToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void toggleCustomServerCertificateSupportMenuItem_Click(Object^ sender, EventArgs^ e);
         void clearServerCertificateErrorActionsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
         void zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
@@ -286,7 +285,6 @@ namespace WebView2CppCliBrowser {
         void InvokeShowClearServerCertificateActionsResult(Object^ taskObject);
 
         void injectScriptMenuItem_Click(Object^ sender, EventArgs^ e);
-        void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
         void setUsersAgentMenuItem_Click(Object^ sender, EventArgs^ e);

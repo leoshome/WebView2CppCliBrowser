@@ -202,8 +202,8 @@ namespace WebView2CppCliBrowser {
         this->acceleratorKeysToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::acceleratorKeysToolStripMenuItem_Click);
         this->allowExternalDropMenuItem->Click += gcnew EventHandler(this, &Form1::allowExternalDropMenuItem_Click);
         this->toggleDefaultScriptDialogsMenuItem->Click += gcnew EventHandler(this, &Form1::toggleDefaultScriptDialogsMenuItem_Click);
-        this->toggleCustomServerCertificateSupportToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::toggleCustomServerCertificateSupportToolStripMenuItem_Click);
-        this->clearServerCertificateErrorActionsToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearServerCertificateErrorActionsToolStripMenuItem_Click);
+        this->toggleCustomServerCertificateSupportMenuItem->Click += gcnew EventHandler(this, &Form1::toggleCustomServerCertificateSupportMenuItem_Click);
+        this->clearServerCertificateErrorActionsMenuItem->Click += gcnew EventHandler(this, &Form1::clearServerCertificateErrorActionsToolStripMenuItem_Click);
 
         // View 選單事件
         this->zoomInToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::zoomInToolStripMenuItem_Click);
@@ -224,7 +224,6 @@ namespace WebView2CppCliBrowser {
         // Script 選單事件
         // injectScriptMenuItem
         this->injectScriptMenuItem->Click += gcnew EventHandler(this, &Form1::injectScriptMenuItem_Click);
-        this->executeJavaScriptToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::executeJavaScriptToolStripMenuItem_Click);
         this->addHostObjectToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::addHostObjectToolStripMenuItem_Click);
 
         // Settings 選單事件
@@ -294,9 +293,9 @@ namespace WebView2CppCliBrowser {
         }
     }
 
-    void Form1::toggleCustomServerCertificateSupportToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    void Form1::toggleCustomServerCertificateSupportMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        m_isCustomCertificateHandlingEnabled = toggleCustomServerCertificateSupportToolStripMenuItem->Checked;
+        m_isCustomCertificateHandlingEnabled = toggleCustomServerCertificateSupportMenuItem->Checked;
         MessageBox::Show(this,
             "Custom certificate handling is now " +
             (m_isCustomCertificateHandlingEnabled ? "enabled." : "disabled."),
@@ -389,10 +388,10 @@ namespace WebView2CppCliBrowser {
         this->allowExternalDropMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->toggleDefaultScriptDialogsMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->serverCertificateErrorToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->toggleCustomServerCertificateSupportToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->clearServerCertificateErrorActionsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->toggleCustomServerCertificateSupportToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->clearServerCertificateErrorActionsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->toggleCustomServerCertificateSupportMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->clearServerCertificateErrorActionsMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->toggleCustomServerCertificateSupportMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->clearServerCertificateErrorActionsMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->setUsersAgentMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->cookieManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->clearCacheToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -414,7 +413,6 @@ namespace WebView2CppCliBrowser {
         this->viewSourceToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->toggleVisibilityToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->injectScriptMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->executeJavaScriptToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->addHostObjectToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->SuspendLayout();
         this->webView2Control->AllowExternalDrop = true;
@@ -619,22 +617,24 @@ namespace WebView2CppCliBrowser {
         // serverCertificateErrorToolStripMenuItem
         // 
         this->serverCertificateErrorToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
-            this->toggleCustomServerCertificateSupportToolStripMenuItem, this->clearServerCertificateErrorActionsToolStripMenuItem
+            this->toggleCustomServerCertificateSupportMenuItem, 
+            this->clearServerCertificateErrorActionsMenuItem
         });
         this->serverCertificateErrorToolStripMenuItem->Name = L"serverCertificateErrorToolStripMenuItem";
         this->serverCertificateErrorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->serverCertificateErrorToolStripMenuItem->Text = L"Server Certificate Error";
         // 
-        // toggleCustomServerCertificateSupportToolStripMenuItem
+        // toggleCustomServerCertificateSupportMenuItem
         // 
-        this->toggleCustomServerCertificateSupportToolStripMenuItem->Name = L"toggleCustomServerCertificateSupportToolStripMenuItem";
-        this->toggleCustomServerCertificateSupportToolStripMenuItem->Text = L"Toggle Custom Server Certificate Support";
-        this->toggleCustomServerCertificateSupportToolStripMenuItem->CheckOnClick = true;
+        this->toggleCustomServerCertificateSupportMenuItem->Name = L"toggleCustomServerCertificateSupportMenuItem";
+        this->toggleCustomServerCertificateSupportMenuItem->Text = L"Toggle Custom Server Certificate Support";
+        this->toggleCustomServerCertificateSupportMenuItem->CheckOnClick = true;
         // 
         // clearServerCertificateErrorActionsToolStripMenuItem
         // 
-        this->clearServerCertificateErrorActionsToolStripMenuItem->Name = L"clearServerCertificateErrorActionsToolStripMenuItem";
-        this->clearServerCertificateErrorActionsToolStripMenuItem->Text = L"Clear Server Certificate Error Actions";
+        this->clearServerCertificateErrorActionsMenuItem->Name = L"clearServerCertificateErrorActionsToolStripMenuItem";
+        this->clearServerCertificateErrorActionsMenuItem->Text = L"Clear Server Certificate Error Actions";
+        //
         // setUsersAgentMenuItem
         //
         this->setUsersAgentMenuItem->Name = L"setUsersAgentMenuItem";
@@ -736,25 +736,26 @@ namespace WebView2CppCliBrowser {
         this->toggleVisibilityToolStripMenuItem->Name = L"toggleVisibilityToolStripMenuItem";
         this->toggleVisibilityToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->toggleVisibilityToolStripMenuItem->Text = L"Toggle Visibility";
+
         this->viewSourceToolStripMenuItem->Name = L"viewSourceToolStripMenuItem";
         this->viewSourceToolStripMenuItem->ShortcutKeys = static_cast<System::Windows::Forms::Keys>((System::Windows::Forms::Keys::Control | System::Windows::Forms::Keys::U));
         this->viewSourceToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->viewSourceToolStripMenuItem->Text = L"View Source";
-        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(3) {
+        //
+        // scriptToolStripMenuItem
+        //
+        this->scriptToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(2) {
             this->injectScriptMenuItem,
-                this->executeJavaScriptToolStripMenuItem, this->addHostObjectToolStripMenuItem
+            this->addHostObjectToolStripMenuItem
         });
         this->scriptToolStripMenuItem->Name = L"scriptToolStripMenuItem";
-        this->scriptToolStripMenuItem->Size = System::Drawing::Size(49, 20);
         this->scriptToolStripMenuItem->Text = L"Script";
-
+        //
+        // injectScriptMenuItem
+        //
         this->injectScriptMenuItem->Name = L"injectScriptMenuItem";
-        // this->injectScriptMenuItem->Size = System::Drawing::Size(180, 22);
         this->injectScriptMenuItem->Text = L"Inject Script";
 
-        this->executeJavaScriptToolStripMenuItem->Name = L"executeJavaScriptToolStripMenuItem";
-        this->executeJavaScriptToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->executeJavaScriptToolStripMenuItem->Text = L"Execute JavaScript";
         this->addHostObjectToolStripMenuItem->Name = L"addHostObjectToolStripMenuItem";
         this->addHostObjectToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->addHostObjectToolStripMenuItem->Text = L"Add Host Object";
@@ -1941,7 +1942,7 @@ namespace WebView2CppCliBrowser {
             }
         }
     }
-
+    
     void Form1::OnScriptExecuted(Task<String^>^ task)
     {
         if (task->IsCompleted && !task->IsFaulted)
@@ -1953,24 +1954,7 @@ namespace WebView2CppCliBrowser {
                 this->Invoke(gcnew Action<String^>(this, &Form1::ShowScriptResult), result);
             }
         }
-    }
-    void Form1::executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
-    {
-        if (this->webView2Control->CoreWebView2 != nullptr)
-        {
-            String^ script = ShowInputDialog(
-                "Enter JavaScript to execute:",
-                "Execute JavaScript",
-                "document.title");
-
-            if (!String::IsNullOrEmpty(script))
-            {
-                // 執行腳本並處理結果
-                auto task = this->webView2Control->CoreWebView2->ExecuteScriptAsync(script);
-                task->ContinueWith(gcnew System::Action<Task<String^>^>(this, &Form1::OnScriptExecuted));
-            }
-        }
-    }
+    }    
 
     void Form1::addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
     {
