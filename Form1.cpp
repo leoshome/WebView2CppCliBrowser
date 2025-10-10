@@ -199,7 +199,7 @@ namespace WebView2CppCliBrowser {
 
         // Control 選單事件
         this->acceleratorKeysToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::acceleratorKeysToolStripMenuItem_Click);
-        this->allowExternalDropToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::allowExternalDropToolStripMenuItem_Click);
+        this->allowExternalDropMenuItem->Click += gcnew EventHandler(this, &Form1::allowExternalDropMenuItem_Click);
 
         // View 選單事件
         this->zoomInToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::zoomInToolStripMenuItem_Click);
@@ -224,7 +224,7 @@ namespace WebView2CppCliBrowser {
         this->addHostObjectToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::addHostObjectToolStripMenuItem_Click);
 
         // Settings 選單事件
-        this->userAgentToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::userAgentToolStripMenuItem_Click);
+        this->setUsersAgentMenuItem->Click += gcnew EventHandler(this, &Form1::setUsersAgentMenuItem_Click);
         this->cookieManagerToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::cookieManagerToolStripMenuItem_Click);
         this->clearCacheToolStripMenuItem->Click += gcnew EventHandler(this, &Form1::clearCacheToolStripMenuItem_Click);
         // View 選單事件 (在現有 View 選單事件後新增)
@@ -275,11 +275,11 @@ namespace WebView2CppCliBrowser {
         }
     }
     // 新增的 Settings 選單事件處理方法
-    void Form1::defaultScriptDialogsToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    void Form1::toggleDefaultScriptDialogsMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView2Control->CoreWebView2 != nullptr)
         {
-            bool isEnabled = this->defaultScriptDialogsToolStripMenuItem->Checked;
+            bool isEnabled = this->toggleDefaultScriptDialogsMenuItem->Checked;
             this->webView2Control->CoreWebView2->Settings->AreDefaultScriptDialogsEnabled = isEnabled;
 
             MessageBox::Show(
@@ -349,10 +349,10 @@ namespace WebView2CppCliBrowser {
         this->toggleMuteStateStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->controlToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->acceleratorKeysToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->allowExternalDropToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->defaultScriptDialogsToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->allowExternalDropMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->toggleDefaultScriptDialogsMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->serverCertificateErrorToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
-        this->userAgentToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
+        this->setUsersAgentMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->cookieManagerToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->clearCacheToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
         this->zoomToolStripMenuItem = (gcnew System::Windows::Forms::ToolStripMenuItem());
@@ -535,44 +535,64 @@ namespace WebView2CppCliBrowser {
         // 
         this->createNewThreadToolStripMenuItem->Name = L"createNewThreadToolStripMenuItem";
         this->createNewThreadToolStripMenuItem->Text = L"Create New Thread";
-
+        //
+        // controlToolStripMenuItem
+        //
         this->settingsToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->controlToolStripMenuItem,
-                this->userAgentToolStripMenuItem, this->cookieManagerToolStripMenuItem, this->clearCacheToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator())
+            this->setUsersAgentMenuItem, 
+            this->cookieManagerToolStripMenuItem, 
+            this->clearCacheToolStripMenuItem, 
+            (gcnew System::Windows::Forms::ToolStripSeparator())
         });
         this->settingsToolStripMenuItem->Name = L"settingsToolStripMenuItem";
         this->settingsToolStripMenuItem->Size = System::Drawing::Size(61, 20);
         this->settingsToolStripMenuItem->Text = L"Settings";
         this->controlToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(5) {
             this->acceleratorKeysToolStripMenuItem,
-            this->allowExternalDropToolStripMenuItem, 
-            this->defaultScriptDialogsToolStripMenuItem, (gcnew System::Windows::Forms::ToolStripSeparator()),
-            this->serverCertificateErrorToolStripMenuItem
+            this->allowExternalDropMenuItem, 
+            (gcnew System::Windows::Forms::ToolStripSeparator()),
+            this->serverCertificateErrorToolStripMenuItem,
+            this->toggleDefaultScriptDialogsMenuItem
         });
         this->controlToolStripMenuItem->Name = L"controlToolStripMenuItem";
         this->controlToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->controlToolStripMenuItem->Text = L"Control";
+        this->controlToolStripMenuItem->Text = L"Settings";
+        //
+        // acceleratorKeysEnabledToolStripMenuItem
+        //
         this->acceleratorKeysToolStripMenuItem->CheckOnClick = true;
         this->acceleratorKeysToolStripMenuItem->Checked = true;
         this->acceleratorKeysToolStripMenuItem->Name = L"acceleratorKeysToolStripMenuItem";
         this->acceleratorKeysToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->acceleratorKeysToolStripMenuItem->Text = L"Accelerator Keys";
-        this->allowExternalDropToolStripMenuItem->CheckOnClick = true;
-        this->allowExternalDropToolStripMenuItem->Checked = true;
-        this->allowExternalDropToolStripMenuItem->Name = L"allowExternalDropToolStripMenuItem";
-        this->allowExternalDropToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->allowExternalDropToolStripMenuItem->Text = L"Allow External Drop";
-        this->defaultScriptDialogsToolStripMenuItem->CheckOnClick = true;
-        this->defaultScriptDialogsToolStripMenuItem->Checked = true;
-        this->defaultScriptDialogsToolStripMenuItem->Name = L"defaultScriptDialogsToolStripMenuItem";
-        this->defaultScriptDialogsToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->defaultScriptDialogsToolStripMenuItem->Text = L"Default Script Dialogs";
+        //
+        // allowExternalDropMenuItem
+        //
+        this->allowExternalDropMenuItem->Name = L"allowExternalDropMenuItem";
+        this->allowExternalDropMenuItem->Text = L"Toggle AllowExternalDrop";
+        this->allowExternalDropMenuItem->Checked = true;
+        this->allowExternalDropMenuItem->CheckOnClick = true;
+
+
         this->serverCertificateErrorToolStripMenuItem->Name = L"serverCertificateErrorToolStripMenuItem";
         this->serverCertificateErrorToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->serverCertificateErrorToolStripMenuItem->Text = L"Server Certificate Error";
-        this->userAgentToolStripMenuItem->Name = L"userAgentToolStripMenuItem";
-        this->userAgentToolStripMenuItem->Size = System::Drawing::Size(180, 22);
-        this->userAgentToolStripMenuItem->Text = L"User Agent";
+        //
+        // setUsersAgentMenuItem
+        //
+        this->setUsersAgentMenuItem->Name = L"setUsersAgentMenuItem";
+        this->setUsersAgentMenuItem->Text = L"Set Users Agent";  
+        //
+        // toggleDefaultScriptDialogsMenuItem
+        //        
+        this->toggleDefaultScriptDialogsMenuItem->Name = L"toggleDefaultScriptDialogsMenuItem";
+        this->toggleDefaultScriptDialogsMenuItem->Text = L"Toggle Default Script Dialogs";
+        this->toggleDefaultScriptDialogsMenuItem->Checked = true;
+        this->toggleDefaultScriptDialogsMenuItem->CheckOnClick = true;
+
+
+
         this->cookieManagerToolStripMenuItem->Name = L"cookieManagerToolStripMenuItem";
         this->cookieManagerToolStripMenuItem->Size = System::Drawing::Size(180, 22);
         this->cookieManagerToolStripMenuItem->Text = L"Cookie Manager";
@@ -1307,9 +1327,9 @@ namespace WebView2CppCliBrowser {
         }
     }
 
-    void Form1::allowExternalDropToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    void Form1::allowExternalDropMenuItem_Click(Object^ sender, EventArgs^ e)
     {
-        this->webView2Control->AllowExternalDrop = this->allowExternalDropToolStripMenuItem->Checked;
+        this->webView2Control->AllowExternalDrop = this->allowExternalDropMenuItem->Checked;
     }
 
     // View 選單事件
@@ -1881,7 +1901,7 @@ namespace WebView2CppCliBrowser {
     }
 
     // Settings 選單事件
-    void Form1::userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e)
+    void Form1::setUsersAgentMenuItem_Click(Object^ sender, EventArgs^ e)
     {
         if (this->webView2Control->CoreWebView2 != nullptr)
         {

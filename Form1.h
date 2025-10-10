@@ -137,15 +137,15 @@ namespace WebView2CppCliBrowser {
 
         // Settings 選單
         ToolStripMenuItem^ settingsToolStripMenuItem;
-        ToolStripMenuItem^ userAgentToolStripMenuItem;
+        ToolStripMenuItem^ setUsersAgentMenuItem;
         ToolStripMenuItem^ cookieManagerToolStripMenuItem;
         ToolStripMenuItem^ clearCacheToolStripMenuItem;
         ToolStripMenuItem^ toggleVisibilityToolStripMenuItem;
 
         ToolStripMenuItem^ controlToolStripMenuItem;
         ToolStripMenuItem^ acceleratorKeysToolStripMenuItem;
-        ToolStripMenuItem^ allowExternalDropToolStripMenuItem;
-        ToolStripMenuItem^ defaultScriptDialogsToolStripMenuItem;
+        ToolStripMenuItem^ allowExternalDropMenuItem;
+        ToolStripMenuItem^ toggleDefaultScriptDialogsMenuItem;
         ToolStripMenuItem^ serverCertificateErrorToolStripMenuItem;
 
         // View 選單
@@ -236,8 +236,8 @@ namespace WebView2CppCliBrowser {
         void showPerformanceInfoToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
         void acceleratorKeysToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void allowExternalDropToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
-        void defaultScriptDialogsToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void allowExternalDropMenuItem_Click(Object^ sender, EventArgs^ e);
+        void toggleDefaultScriptDialogsMenuItem_Click(Object^ sender, EventArgs^ e);
         void serverCertificateErrorToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
         void zoomInToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
@@ -282,7 +282,7 @@ namespace WebView2CppCliBrowser {
         void executeJavaScriptToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void addHostObjectToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
-        void userAgentToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
+        void setUsersAgentMenuItem_Click(Object^ sender, EventArgs^ e);
         void cookieManagerToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
         void clearCacheToolStripMenuItem_Click(Object^ sender, EventArgs^ e);
 
